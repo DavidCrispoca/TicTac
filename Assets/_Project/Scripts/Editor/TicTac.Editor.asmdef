@@ -1,0 +1,20 @@
+{
+  "name": "TicTac.Editor",
+  "rootNamespace": "TicTac.Editor",
+  "references": [
+    "TicTac.Domain",
+    "TicTac.Data",
+    "TicTac.Presentation"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
