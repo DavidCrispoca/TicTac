@@ -1,6 +1,6 @@
 {
-  "name": "TicTac.Domain",
-  "rootNamespace": "TicTac.Domain",
+  "name": "ElServicio.Domain",
+  "rootNamespace": "ElServicio.Domain",
   "references": [],
   "includePlatforms": [],
   "excludePlatforms": [],

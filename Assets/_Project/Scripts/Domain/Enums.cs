@@ -1,51 +1,77 @@
-namespace TicTac.Domain
+namespace ElServicio.Domain
 {
-    public enum SeasonAct
+    public enum EventTier
     {
-        Spring = 0,
-        Summer = 1,
-        Autumn = 2,
-        Winter = 3
+        FamilyEvent = 1,
+        CorporateEvent = 2,
+        VipMoviePremiere = 3,
+        PresidentialInauguration = 4
     }
 
-    public enum WorkWeekDay
+    public enum GamePhase
     {
-        Monday = 0,
-        Tuesday = 1,
-        Wednesday = 2,
-        Thursday = 3,
-        Friday = 4,
-        Weekend = 5
+        HomeNight,
+        EventPreparation,
+        EventActive,
+        EventSummary,
+        EndingEscaped
     }
 
-    public enum WorkdayChoice
+    public enum OfferSource
     {
-        FullShift = 0,
-        SkipShift = 1
+        InboundAgency,
+        ManualSearch
     }
 
-    public enum LoanDecision
+    public enum LootRarity
     {
-        Approve = 0,
-        Deny = 1,
-        EscalateToSuperior = 2,
-        ReturnForCorrection = 3
+        Common,
+        Medium,
+        High,
+        Legendary
     }
 
-    public enum DocumentType
+    public enum StealMinigameType
     {
-        ApplicationLetter = 0,
-        Identification = 1,
-        Passport = 2,
-        IncomeCertificate = 3,
-        ResidenceCertificate = 4,
-        GuarantorCertificate = 5
+        KeySequence,
+        MousePrecision
     }
 
-    public enum EndingVariant
+    public enum DetectionSource
     {
-        GoldenArchive = 0,
-        WornMachine = 1,
-        LateAttempt = 2
+        Camera,
+        Guard,
+        Guest,
+        SuspiciousDialogue
+    }
+
+    public enum ApartmentTier
+    {
+        SharedRoomChapinero = 1,
+        StudioTeusaquillo = 2,
+        LoftUsaquen = 3,
+        PenthouseRosales = 4
+    }
+
+    public enum BossMessageSeverity
+    {
+        Notice,
+        Warning,
+        Critical,
+        Fired
+    }
+
+    public enum ShopItemCategory
+    {
+        Home,
+        Character
+    }
+
+    public enum ApartmentInteractableType
+    {
+        None,
+        Laptop,
+        BunkBed,
+        Kitchen
     }
 }
