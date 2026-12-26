@@ -1,9 +1,10 @@
 {
-  "name": "TicTac.Presentation",
-  "rootNamespace": "TicTac.Presentation",
+  "name": "ElServicio.Presentation",
+  "rootNamespace": "ElServicio.Presentation",
   "references": [
-    "TicTac.Domain",
-    "TicTac.Data"
+    "ElServicio.Domain",
+    "ElServicio.Data",
+    "Unity.InputSystem"
   ],
   "includePlatforms": [],
   "excludePlatforms": [],
