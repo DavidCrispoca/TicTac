@@ -20,6 +20,7 @@ namespace ElServicio.Tests.EditMode
         {
             JobOffer offer = CreateFamilyOffer();
             EventSessionService session = new EventSessionService(offer, pocketCapacity: 1, backpackCapacity: 3);
+            session.AdvanceTime(200f);
 
             bool first = session.TryStealLoot(offer.PlannedLoot[0].InstanceId, false, true, out _);
             bool second = session.TryStealLoot(offer.PlannedLoot[1].InstanceId, false, true, out _);
@@ -36,10 +37,29 @@ namespace ElServicio.Tests.EditMode
         }
 
         [Test]
+        public void TryStealLoot_BlocksStealingBeforeScheduledAppearanceTime()
+        {
+            EventLevelDefinition level = BogotaGameCatalog.GetLevel(EventTier.FamilyEvent);
+            SpawnedLootInstance lateLoot = new SpawnedLootInstance("late_1", level.LootPool[0], "Sala principal", appearAtSeconds: 40f);
+            JobOffer offer = new JobOffer("o_late", level, OfferSource.InboundAgency, 1.0f, false, new[] { lateLoot }, string.Empty);
+            EventSessionService session = new EventSessionService(offer, pocketCapacity: 2, backpackCapacity: 4);
+
+            Assert.IsFalse(session.TryStealLoot("late_1", false, true, out string blockedMsg));
+            Assert.IsTrue(blockedMsg.Contains(lateLoot.ScheduledTimeLabel));
+
+            float prev = session.ElapsedSeconds;
+            session.AdvanceTime(42f);
+            var newlyAppeared = session.GetNewlyAppearedLoot(prev);
+            Assert.AreEqual(1, newlyAppeared.Count);
+            Assert.IsTrue(session.TryStealLoot("late_1", false, true, out _));
+        }
+
+        [Test]
         public void FailedMinigameInFrontOfNpc_ExpelsPlayerAndLosesCarriedLoot()
         {
             JobOffer offer = CreateFamilyOffer();
             EventSessionService session = new EventSessionService(offer, pocketCapacity: 2, backpackCapacity: 4);
+            session.AdvanceTime(200f);
 
             Assert.IsTrue(session.TryStealLoot(offer.PlannedLoot[0].InstanceId, false, true, out _));
             Assert.IsFalse(session.TryStealLoot(offer.PlannedLoot[1].InstanceId, true, false, out _));
