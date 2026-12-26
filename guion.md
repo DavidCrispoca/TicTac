@@ -26,16 +26,18 @@ Al terminar cada jornada regresa a su apartamento, donde vende los artículos su
 
 ## 2. Dirección Visual y Cámaras
 
-El proyecto se apoya en pixel art 2D de alto detalle, con escenarios amplios y una identidad urbana ambientada en distintos sectores y estratos de Bogotá. Se contemplan inicialmente dos configuraciones de cámara diferenciadas según la fase de juego:
+El proyecto se apoya en pixel art 2D de alta densidad, definido y moderno (sin estilo retro de baja resolución), ambientado en distintos sectores y estratos de Bogotá. Se contemplan inicialmente dos configuraciones de cámara diferenciadas según la fase de juego:
 
-1. **Fase Evento — Cámara estilo *Party Hard***
-   - Ofrece una vista amplia del escenario completo para leer rutas de seguridad, flujo de invitados y ubicaciones clave.
-   - Mantiene el foco visual y la atención en la zona donde se encuentra el jugador.
-   - Prioriza escenarios más grandes y con mayor detalle ambiental que las referencias clásicas del género.
+1. **Fase Evento — Cámara enfocada en la habitación actual**
+   - Cada golpe tiene un plano arquitectónico distinto, progresivamente más grande, con más habitaciones conectadas por puertas y mayor cantidad de personas.
+   - La cámara se enfoca únicamente en el espacio donde se encuentra el jugador, atenuando las demás habitaciones para reforzar la tensión y el sigilo.
+   - La maleta para descargar el botín se ubica en una **bodega aparte**, obligando al jugador a desplazarse entre habitaciones mientras evade guardias y cámaras.
 
 2. **Fase Casa / Apartamento — 2D Isométrico (`Isometric Z As Y`)**
    - Perspectiva isométrica 2D vista desde una esquina superior del espacio.
-   - Permite visualizar y organizar el mobiliario con claridad para personalizar la habitación, mejorar el equipamiento o mudarse a una vivienda superior a medida que aumenta el dinero disponible.
+   - La habitación incluye paredes altas con ventana nocturna de Bogotá, **camarote**, **escritorio con portátil**, **cocina integrada en la misma habitación** y espacio amplio para caminar.
+   - El protagonista es un **hombre joven vestido de oscuro**.
+   - Permite personalizar el espacio, adquirir mejoras y mudarse a viviendas más grandes y sofisticadas conforme aumenta el dinero disponible.
    - Funciona como un indicador visual silencioso de la historia: aunque el apartamento crece en tamaño y lujo, progresivamente transmite mayor frialdad y ausencia de compañía.
 
 > **Nota de prototipado:** durante las primeras iteraciones se mantendrán ambas vistas en paralelo. Una vez validada la jugabilidad en ambos contextos, se evaluará si conservar el contraste entre proyecciones o unificar el estilo de cámara.
@@ -50,12 +52,13 @@ El juego alterna continuamente entre dos fases complementarias: la **Fase Casa (
 
 Cada noche, al regresar del evento anterior, el jugador gestiona su progreso y prepara el siguiente turno:
 
-- **Recepción y búsqueda de ofertas:** si mantiene una buena reputación como mesero, recibe invitaciones entrantes de mejor nivel y con botines más atractivos. Si su reputación cae o es despedido, deja de recibir ofertas buenas y debe buscar turnos manualmente, generalmente con peor paga y menor valor potencial.
-- **Preparación del golpe:** antes de aceptar e iniciar un evento, el jugador puede inspeccionar el **mapa del escenario** y revisar la lista de **posibles botines** que estarán disponibles esa noche.
-- **Aleatorización de botines:** los objetos robables de cada nivel no son fijos. Cada vez que se genera una oferta o se repite un escenario, el juego selecciona aleatoriamente un subconjunto del catálogo de botines del nivel y distribuye sus ubicaciones. Esto evita que el recorrido sea idéntico entre intentos y mantiene interesante repetir eventos (tanto para jugar limpio como tras perder acceso a ofertas superiores).
-- **Venta de artículos robados:** los objetos guardados en la mochila durante el evento se comercializan desde casa para convertir el botín en liquidez.
-- **Gestión del apartamento:** inversión en personalización, mejoras funcionales o estéticas y mudanza a viviendas más amplias o exclusivas.
-- **Mensajes y contactos:** lectura de comunicaciones de los jefes (advertencias sobre irregularidades, avisos de sospecha o confirmación de ascensos) y seguimiento de contactos clandestinos para desbloquear la documentación falsa.
+- **Portátil operativo (`BogotáOS`):** todas las gestiones de robos, compras y comunicaciones se realizan desde el portátil del escritorio, cuya interfaz con desplazamiento vertical se organiza en cuatro pestañas:
+  - **`Trabajos`**: ofertas entrantes (o búsqueda manual tras perder reputación o ser despedido), preparación del golpe con escala del plano, bodega aparte y horarios previstos de botines, venta del botín guardado y compra de documentos falsos / huida.
+  - **`Hogar`**: mejoras y decoración visibles en la habitación isométrica y mudanza entre apartamentos de Bogotá.
+  - **`Personaje`**: resumen del perfil (bolsillos, mochila, reputación, sospecha) y catálogo rotativo de 3 artículos de equipamiento por noche.
+  - **`Mensajes`**: bandeja de comunicaciones de los jefes (advertencias sobre irregularidades, sospecha directa o despido) y del contacto clandestino.
+- **Descanso en el camarote (recarga nocturna):** interactuar con el camarote para ir a dormir avanza la noche, **recarga las ofertas de trabajo y renueva los artículos rotativos de `Personaje`**. Dormir no reduce la sospecha: para enfriarla sigue siendo obligatorio cubrir turnos completamente limpios.
+- **Aleatorización de botines:** los objetos robables de cada nivel no son fijos. Cada vez que se genera una oferta o se repite un escenario, el juego selecciona aleatoriamente un subconjunto del catálogo de botines del nivel, distribuye sus habitaciones y escalona sus **horarios de aparición nocturna**.
 
 ### 3.2. Fase Evento (Servicio, Sigilo, Robo y Diálogos)
 
@@ -64,7 +67,7 @@ Dentro del evento el jugador cuenta con libertad de movimiento por todo el escen
 - **Tareas de mesero (progresión obligatoria):** cumplir pedidos, servir mesas y atender requerimientos de los asistentes no es opcional. Un buen desempeño incrementa la **Reputación como Mesero**, requisito indispensable para acceder a contratos con mejores botines. Abandonar o descuidar tareas aumenta directamente la **Sospecha** y deteriora la calidad de futuras ofertas.
 - **Sigilo y lectura del movimiento:** los NPCs circulan dinámicamente por el escenario, formando grupos y dejando espacios vacíos momentáneos donde resulta más seguro robar. El jugador debe leer esas ventanas de oportunidad mientras evita el campo de visión de cámaras de seguridad y guardias.
 - **Robo de alto riesgo (minijuegos):** aunque el enfoque ideal es actuar sin ser visto, el jugador puede intentar robar incluso frente a NPCs resolviendo **minijuegos breves contrarreloj** (pulsación de secuencias específicas de teclas o precisión con el mouse). La dificultad del minijuego aumenta en función del valor del objeto.
-- **Capacidad máxima y mochila:** el jugador solo puede transportar una cantidad limitada de objetos robados encima. Cuando alcanza el límite (o antes de exponerse demasiado), debe evadir cámaras y seguridad para desplazarse a un punto oculto del escenario y guardar el botín en su **mochila**, liberando espacio para continuar.
+- **Capacidad máxima, bodega aparte y horarios de botín:** el jugador solo puede transportar una cantidad limitada de objetos robados encima. Los botines aparecen en **momentos específicos de la noche**, por lo que debe leer el reloj nocturno, aprovechar las ventanas de oportunidad y desplazarse hasta una **bodega aparte** para guardar el botín en su maleta antes de continuar.
 - **Diálogos con NPCs:** tanto invitados como miembros del personal disponen de diálogos interactivos. Conversar con ellos permite conocer el entorno y sostener la fachada, pero elegir momentos o respuestas inadecuadas también puede levantar sospecha.
 
 ---
@@ -105,10 +108,10 @@ El alcance inicial contempla cuatro escenarios principales que escalan en tamañ
 
 | Nivel | Evento | Escala y densidad | Seguridad y vigilancia | Exigencia de servicio | Valor del botín |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **1** | **Evento Familiar Sencillo** | Compacto; pocos invitados y ritmo pausado. | Mínima; sin cámaras o vigilancia casi nula. | Básica; pedidos simples y tolerancia moderada. | Bajo (objetos cotidianos). |
-| **2** | **Evento Empresarial** | Mediano; circulación constante entre zonas. | Cámaras fijas y guardias atentos a áreas clave. | Media; atención puntual a mesas y grupos ejecutivos. | Medio (artículos ejecutivos y personales). |
-| **3** | **Evento VIP — Estreno de Película** | Grande; alta densidad de asistentes y prensa. | Seguridad reforzada, cámaras móviles/cruzadas y zonas restringidas. | Alta; servicio rápido bajo mayor presión social. | Alto (piezas de lujo y exclusivos). |
-| **4** | **Posesión Presidencial (Golpe Final)** | Muy grande; múltiples salones y áreas protocolares. | Máxima vigilancia; escoltas, múltiples cámaras y tolerancia mínima. | Muy alta; estricto cumplimiento de protocolo. | Muy alto (objetos únicos y de altísimo valor). |
+| **1** | **Evento Familiar Sencillo** | 4 habitaciones (`22×14`); pocos invitados y ritmo pausado. | Mínima; sin cámaras o vigilancia casi nula. | Básica; pedidos simples y tolerancia moderada. | Bajo (objetos cotidianos). |
+| **2** | **Evento Empresarial** | 6 habitaciones (`30×18`); mayor circulación de personas. | Cámaras fijas y guardias atentos a áreas clave. | Media; atención puntual a mesas y grupos ejecutivos. | Medio (artículos ejecutivos y personales). |
+| **3** | **Evento VIP — Estreno de Película** | 8 habitaciones (`38×22`); alta densidad de asistentes y prensa. | Seguridad reforzada, cámaras móviles/cruzadas y zonas restringidas. | Alta; servicio rápido bajo mayor presión social. | Alto (piezas de lujo y exclusivos). |
+| **4** | **Posesión Presidencial (Golpe Final)** | 10 habitaciones (`46×26`); múltiples salones y gran concurrencia. | Máxima vigilancia; escoltas, múltiples cámaras y tolerancia mínima. | Muy alta; estricto cumplimiento de protocolo. | Muy alto (objetos únicos y de altísimo valor). |
 
 ### Fichas de nivel
 
@@ -136,8 +139,8 @@ El alcance inicial contempla cuatro escenarios principales que escalan en tamañ
 
 Para garantizar rejugabilidad en un catálogo inicial acotado a cuatro niveles:
 1. Cada nivel define un **pool curado de artículos** con rangos de valor y dificultad de minijuego asociados.
-2. En cada oferta nocturna, el sistema selecciona aleatoriamente qué artículos aparecerán esa noche y en qué puntos o portadores del mapa se ubicarán.
-3. La pantalla de preparación muestra una vista previa del mapa y de los posibles botines de ese turno para que el jugador decida si vale la pena arriesgarse, cómo planear sus rutas hacia la mochila o si le conviene realizar el evento en limpio.
+2. En cada oferta nocturna, el sistema selecciona aleatoriamente qué artículos aparecerán esa noche, los ubica en habitaciones distintas a la bodega aparte y les asigna un **horario escalonado de aparición** a lo largo de la noche (reloj iniciando a las `20:00`).
+3. La pantalla de preparación en el portátil muestra el resumen del plano (habitaciones, personas estimadas y bodega aparte) junto con los posibles botines y sus horarios para planear las rutas o decidir si conviene cubrir el evento en limpio.
 
 ---
 
@@ -172,6 +175,6 @@ Para mantener el proyecto manejable, escalable y limpio durante el desarrollo en
 
 - **Arquitectura dirigida por datos (*Data-Driven*):** definir mediante `ScriptableObjects` o archivos JSON los cuatro niveles, los mapas de preparación, los pools aleatorios de botines, los diálogos de NPCs, las plantillas de mensajes de los jefes y el catálogo de personalización/mejoras del apartamento.
 - **Separación de responsabilidades:**
-  - *Dominio (lógica pura en C#):* economía, cálculo de sospecha, reputación, índice de pillado, generación y degradación de ofertas, condiciones de despido, aleatorización de botines y requisitos de huida.
-  - *Presentación:* escena de evento con cámara estilo *Party Hard*, IA de movimiento de NPCs/guardias/cámaras, sistema de minijuegos contrarreloj, UI de diálogos y escena independiente de apartamento en tilemap `Isometric Z As Y`.
+  - *Dominio (lógica pura en C#):* economía, cálculo de sospecha, reputación, índice de pillado, generación y degradación de ofertas, rotación nocturna de artículos (`ShopRotationService`), planos multi-habitación (`EventFloorplanDefinition`), condiciones de despido, aleatorización y horarios de botines y requisitos de huida.
+  - *Presentación:* generación de escenarios multi-habitación con paredes y puertas (`EventVenueBuilder`), catálogo de planos progresivos (`EventFloorplanCatalog`), cámara enfocada en la habitación actual con atenuación de salas inactivas, fábrica de pixel art de alta densidad (`HighResPixelArtFactory`), pantalla de portátil con scroll vertical (`LaptopOverlayUI`), IA de NPCs/guardias/cámaras, minijuegos contrarreloj y escena independiente de apartamento en tilemap `Isometric Z As Y`.
 - **Estrategia de *Vertical Slice*:** construir y validar primero el ciclo completo entre el **Nivel 1 (Evento Familiar Sencillo)** y el **Apartamento Isométrico** (preparación con mapa y botines aleatorios, servicio básico, robo con mochila, venta, mensajes de sospecha y mejora simple de habitación) antes de escalar a los tres niveles restantes.
