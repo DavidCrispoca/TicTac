@@ -68,10 +68,10 @@ namespace ElServicio.Presentation
 
             // Laptop bezel frame
             VisualElement chassis = new VisualElement();
-            chassis.style.width = Length.Percent(86);
-            chassis.style.maxWidth = 980f;
-            chassis.style.height = Length.Percent(84);
-            chassis.style.maxHeight = 620f;
+            chassis.style.width = Length.Percent(92);
+            chassis.style.maxWidth = 1080f;
+            chassis.style.height = Length.Percent(90);
+            chassis.style.maxHeight = 670f;
             chassis.style.backgroundColor = new Color(0.11f, 0.12f, 0.15f, 1f);
             chassis.style.borderTopLeftRadius = 18f;
             chassis.style.borderTopRightRadius = 18f;
@@ -80,7 +80,8 @@ namespace ElServicio.Presentation
             chassis.style.paddingLeft = 18f;
             chassis.style.paddingRight = 18f;
             chassis.style.paddingTop = 10f;
-            chassis.style.paddingBottom = 16f;
+            chassis.style.paddingBottom = 14f;
+            chassis.style.flexDirection = FlexDirection.Column;
             chassis.style.borderLeftWidth = 2f;
             chassis.style.borderRightWidth = 2f;
             chassis.style.borderTopWidth = 2f;
@@ -95,6 +96,7 @@ namespace ElServicio.Presentation
             VisualElement camRow = new VisualElement();
             camRow.style.alignItems = Align.Center;
             camRow.style.marginBottom = 8f;
+            camRow.style.flexShrink = 0f;
             VisualElement webcam = new VisualElement();
             webcam.style.width = 8f;
             webcam.style.height = 8f;
@@ -109,6 +111,9 @@ namespace ElServicio.Presentation
             // Inner glowing laptop screen
             VisualElement screen = new VisualElement();
             screen.style.flexGrow = 1f;
+            screen.style.flexShrink = 1f;
+            screen.style.minHeight = 0f;
+            screen.style.flexDirection = FlexDirection.Column;
             screen.style.backgroundColor = new Color(0.06f, 0.08f, 0.12f, 1f);
             screen.style.borderTopLeftRadius = 8f;
             screen.style.borderTopRightRadius = 8f;
@@ -130,28 +135,31 @@ namespace ElServicio.Presentation
             topBar.style.flexDirection = FlexDirection.Row;
             topBar.style.justifyContent = Justify.SpaceBetween;
             topBar.style.alignItems = Align.Center;
+            topBar.style.flexShrink = 0f;
             topBar.style.backgroundColor = new Color(0.09f, 0.13f, 0.19f, 1f);
-            topBar.style.paddingLeft = 14f;
-            topBar.style.paddingRight = 14f;
-            topBar.style.paddingTop = 8f;
-            topBar.style.paddingBottom = 8f;
+            topBar.style.paddingLeft = 18f;
+            topBar.style.paddingRight = 18f;
+            topBar.style.paddingTop = 10f;
+            topBar.style.paddingBottom = 10f;
             topBar.style.borderBottomWidth = 1f;
             topBar.style.borderBottomColor = new Color(0.18f, 0.28f, 0.38f, 1f);
 
             Label osBrand = MakeLabel($"BogotáOS  ·  Noche {state.NightNumber}", 13, new Color(0.45f, 0.84f, 0.98f), true);
+            osBrand.style.marginBottom = 0f;
             Label statusRight = MakeLabel(
                 $"${state.Money:N0}   |   Rep {state.Reputation}   |   Sospecha {state.Suspicion}   |   Wi-Fi OK  ·  92%",
                 12,
                 new Color(0.84f, 0.89f, 0.95f),
                 false);
+            statusRight.style.marginBottom = 0f;
 
             Button closeBtn = MakeButton("Cerrar [Esc]", onClose, new Color(0.36f, 0.16f, 0.18f));
             closeBtn.style.marginTop = 0f;
-            closeBtn.style.paddingTop = 4f;
-            closeBtn.style.paddingBottom = 4f;
+            closeBtn.style.paddingTop = 5f;
+            closeBtn.style.paddingBottom = 5f;
 
             VisualElement rightGroup = new VisualElement { style = { flexDirection = FlexDirection.Row, alignItems = Align.Center } };
-            statusRight.style.marginRight = 12f;
+            statusRight.style.marginRight = 14f;
             rightGroup.Add(statusRight);
             rightGroup.Add(closeBtn);
             topBar.Add(osBrand);
@@ -161,11 +169,12 @@ namespace ElServicio.Presentation
             // Tab navigation bar
             VisualElement tabsBar = new VisualElement();
             tabsBar.style.flexDirection = FlexDirection.Row;
+            tabsBar.style.flexShrink = 0f;
             tabsBar.style.backgroundColor = new Color(0.07f, 0.10f, 0.15f, 1f);
-            tabsBar.style.paddingLeft = 12f;
-            tabsBar.style.paddingRight = 12f;
-            tabsBar.style.paddingTop = 8f;
-            tabsBar.style.paddingBottom = 8f;
+            tabsBar.style.paddingLeft = 18f;
+            tabsBar.style.paddingRight = 18f;
+            tabsBar.style.paddingTop = 10f;
+            tabsBar.style.paddingBottom = 10f;
             tabsBar.style.borderBottomWidth = 1f;
             tabsBar.style.borderBottomColor = new Color(0.15f, 0.20f, 0.28f, 1f);
 
@@ -175,13 +184,18 @@ namespace ElServicio.Presentation
             tabsBar.Add(MakeTabButton($"Mensajes ({state.InboxMessages.Count})", LaptopTab.Messages, () => onTabChanged(LaptopTab.Messages)));
             screen.Add(tabsBar);
 
-            // Main scrollable viewport
+            // Main scrollable viewport (flexShrink + minHeight: 0 ensures Unity UI Toolkit always scrolls)
             ScrollView scroll = new ScrollView(ScrollViewMode.Vertical);
             scroll.style.flexGrow = 1f;
-            scroll.style.paddingLeft = 18f;
-            scroll.style.paddingRight = 18f;
-            scroll.style.paddingTop = 14f;
-            scroll.style.paddingBottom = 14f;
+            scroll.style.flexShrink = 1f;
+            scroll.style.minHeight = 0f;
+            scroll.verticalScrollerVisibility = ScrollerVisibility.AlwaysVisible;
+            scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            scroll.mouseWheelScrollSize = 32f;
+            scroll.contentContainer.style.paddingLeft = 24f;
+            scroll.contentContainer.style.paddingRight = 24f;
+            scroll.contentContainer.style.paddingTop = 18f;
+            scroll.contentContainer.style.paddingBottom = 28f;
 
             switch (_activeTab)
             {
@@ -219,6 +233,7 @@ namespace ElServicio.Presentation
             hinge.style.borderTopRightRadius = 3f;
             hinge.style.borderBottomLeftRadius = 3f;
             hinge.style.borderBottomRightRadius = 3f;
+            hinge.style.flexShrink = 0f;
             hinge.style.backgroundColor = new Color(0.24f, 0.27f, 0.34f, 1f);
             chassis.Add(hinge);
 
@@ -275,7 +290,7 @@ namespace ElServicio.Presentation
                 container.Add(docsCard);
             }
 
-            container.Add(MakeLabel("Ofertas de trabajo disponibles", 15, new Color(0.95f, 0.86f, 0.54f), true));
+            container.Add(MakeSectionTitle("Ofertas de trabajo disponibles", new Color(0.95f, 0.86f, 0.54f)));
             if (offers.Count == 0)
             {
                 VisualElement emptyCard = MakeSectionCard(new Color(0.11f, 0.13f, 0.18f, 1f));
@@ -307,21 +322,25 @@ namespace ElServicio.Presentation
             Action onBack)
         {
             EventLevelDefinition lvl = offer.LevelDefinition;
+            EventFloorplanDefinition floorplan = EventFloorplanCatalog.GetFloorplan(lvl.Tier);
+            int totalPeople = floorplan.AmbientNpcCount + lvl.Dialogues.Count + lvl.GuardCount;
+
             VisualElement card = MakeSectionCard(new Color(0.09f, 0.12f, 0.18f, 1f));
             card.Add(MakeLabel($"Preparación del golpe: {lvl.Title}", 16, new Color(0.56f, 0.86f, 0.98f), true));
             card.Add(MakeLabel($"Ubicación: {lvl.LocationInBogota}", 12, new Color(0.84f, 0.89f, 0.94f), false));
+            card.Add(MakeLabel($"Escala: {floorplan.Rooms.Count} habitaciones  |  ~{totalPeople} personas  |  Dimensión: {floorplan.TotalWidth:0}×{floorplan.TotalHeight:0}", 12, new Color(0.76f, 0.88f, 0.98f), false));
             card.Add(MakeLabel($"Mapa: {lvl.MapPreviewSummary}", 12, new Color(0.84f, 0.89f, 0.94f), false));
-            card.Add(MakeLabel($"Seguridad: {lvl.CameraCount} cámara(s), {lvl.GuardCount} guardia(s)  |  Mochila oculta: {lvl.BackpackHideoutName}", 12, new Color(0.96f, 0.78f, 0.52f), false));
+            card.Add(MakeLabel($"Seguridad: {lvl.CameraCount} cámara(s), {lvl.GuardCount} guardia(s)  |  Maleta en bodega aparte: {lvl.BackpackHideoutName}", 12, new Color(0.96f, 0.78f, 0.52f), false));
             card.Add(MakeLabel(offer.MapNotes, 11, new Color(0.72f, 0.78f, 0.86f), false));
 
             VisualElement lootBox = MakeSectionCard(new Color(0.07f, 0.09f, 0.14f, 1f));
-            lootBox.Add(MakeLabel("Posibles botines aleatorios de esta noche", 13, new Color(0.95f, 0.82f, 0.42f), true));
+            lootBox.Add(MakeLabel("Posibles botines aleatorios y horarios de aparición (inicio 20:00)", 13, new Color(0.95f, 0.82f, 0.42f), true));
             for (int i = 0; i < offer.PlannedLoot.Count; i++)
             {
                 SpawnedLootInstance loot = offer.PlannedLoot[i];
                 string gameType = loot.Definition.MinigameType == StealMinigameType.KeySequence ? "Teclas" : "Precisión mouse";
                 lootBox.Add(MakeLabel(
-                    $"• {loot.Definition.DisplayName} — ${loot.Definition.Value:N0}  |  Zona: {loot.ZoneName}  |  Minijuego: {gameType} (Nv.{loot.Definition.MinigameDifficulty})",
+                    $"• [{loot.ScheduledTimeLabel}] {loot.Definition.DisplayName} — ${loot.Definition.Value:N0}  |  Habitación: {loot.ZoneName}  |  {gameType} (Nv.{loot.Definition.MinigameDifficulty})",
                     12,
                     new Color(0.88f, 0.90f, 0.94f),
                     false));
@@ -352,7 +371,7 @@ namespace ElServicio.Presentation
             currentCard.Add(MakeLabel(currentApt.LonelinessNote, 11, new Color(0.62f, 0.68f, 0.78f), false));
             container.Add(currentCard);
 
-            container.Add(MakeLabel("Personalizar habitación", 14, new Color(0.56f, 0.86f, 0.98f), true));
+            container.Add(MakeSectionTitle("Personalizar habitación", new Color(0.56f, 0.86f, 0.98f)));
             if (homeUpgrades.Count == 0)
             {
                 container.Add(MakeLabel("Ya adquiriste todas las mejoras disponibles para tu habitación.", 12, new Color(0.75f, 0.82f, 0.90f), false));
@@ -374,7 +393,7 @@ namespace ElServicio.Presentation
                 }
             }
 
-            container.Add(MakeLabel("Mudarse de apartamento", 14, new Color(0.56f, 0.86f, 0.98f), true));
+            container.Add(MakeSectionTitle("Mudarse de apartamento", new Color(0.56f, 0.86f, 0.98f)));
             IReadOnlyList<ApartmentDefinition> allApts = BogotaGameCatalog.GetAllApartments();
             bool hasBetterApt = false;
             for (int i = 0; i < allApts.Count; i++)
@@ -419,7 +438,7 @@ namespace ElServicio.Presentation
                 12, new Color(0.80f, 0.86f, 0.92f), false));
             container.Add(statsCard);
 
-            container.Add(MakeLabel("Artículos de personaje (rotación nocturna)", 14, new Color(0.56f, 0.86f, 0.98f), true));
+            container.Add(MakeSectionTitle("Artículos de personaje (rotación nocturna)", new Color(0.56f, 0.86f, 0.98f)));
             container.Add(MakeLabel("Ve a dormir en el camarote para recargar las ofertas de trabajo y renovar estos artículos.", 11, new Color(0.68f, 0.76f, 0.86f), false));
 
             if (characterStock.Count == 0)
@@ -445,7 +464,7 @@ namespace ElServicio.Presentation
 
         private void BuildMessagesTab(VisualElement container, CareerState state)
         {
-            container.Add(MakeLabel("Bandeja de mensajes", 14, new Color(0.56f, 0.86f, 0.98f), true));
+            container.Add(MakeSectionTitle("Bandeja de mensajes", new Color(0.56f, 0.86f, 0.98f)));
             if (state.InboxMessages.Count == 0)
             {
                 container.Add(MakeLabel("No hay mensajes nuevos.", 12, new Color(0.75f, 0.82f, 0.90f), false));
@@ -488,17 +507,34 @@ namespace ElServicio.Presentation
         {
             VisualElement card = new VisualElement();
             card.style.backgroundColor = bg;
-            card.style.paddingLeft = 12f;
-            card.style.paddingRight = 12f;
-            card.style.paddingTop = 10f;
-            card.style.paddingBottom = 10f;
-            card.style.marginTop = 6f;
-            card.style.marginBottom = 6f;
-            card.style.borderTopLeftRadius = 6f;
-            card.style.borderTopRightRadius = 6f;
-            card.style.borderBottomLeftRadius = 6f;
-            card.style.borderBottomRightRadius = 6f;
+            card.style.paddingLeft = 18f;
+            card.style.paddingRight = 18f;
+            card.style.paddingTop = 14f;
+            card.style.paddingBottom = 14f;
+            card.style.marginTop = 10f;
+            card.style.marginBottom = 12f;
+            card.style.borderTopLeftRadius = 8f;
+            card.style.borderTopRightRadius = 8f;
+            card.style.borderBottomLeftRadius = 8f;
+            card.style.borderBottomRightRadius = 8f;
+            card.style.borderLeftWidth = 1f;
+            card.style.borderRightWidth = 1f;
+            card.style.borderTopWidth = 1f;
+            card.style.borderBottomWidth = 1f;
+            Color border = new Color(0.32f, 0.42f, 0.56f, 0.28f);
+            card.style.borderLeftColor = border;
+            card.style.borderRightColor = border;
+            card.style.borderTopColor = border;
+            card.style.borderBottomColor = border;
             return card;
+        }
+
+        private static Label MakeSectionTitle(string text, Color color)
+        {
+            Label label = MakeLabel(text, 16, color, true);
+            label.style.marginTop = 16f;
+            label.style.marginBottom = 8f;
+            return label;
         }
 
         private static Label MakeLabel(string text, int size, Color color, bool bold)
@@ -507,7 +543,7 @@ namespace ElServicio.Presentation
             label.style.fontSize = size;
             label.style.color = color;
             label.style.whiteSpace = WhiteSpace.Normal;
-            label.style.marginBottom = 3f;
+            label.style.marginBottom = 6f;
             if (bold)
             {
                 label.style.unityFontStyleAndWeight = FontStyle.Bold;
@@ -519,17 +555,17 @@ namespace ElServicio.Presentation
         private static Button MakeButton(string text, Action onClick, Color bg)
         {
             Button button = new Button(onClick) { text = text };
-            button.style.marginTop = 5f;
-            button.style.paddingTop = 6f;
-            button.style.paddingBottom = 6f;
-            button.style.paddingLeft = 10f;
-            button.style.paddingRight = 10f;
+            button.style.marginTop = 10f;
+            button.style.paddingTop = 9f;
+            button.style.paddingBottom = 9f;
+            button.style.paddingLeft = 14f;
+            button.style.paddingRight = 14f;
             button.style.backgroundColor = bg;
             button.style.color = Color.white;
-            button.style.borderTopLeftRadius = 4f;
-            button.style.borderTopRightRadius = 4f;
-            button.style.borderBottomLeftRadius = 4f;
-            button.style.borderBottomRightRadius = 4f;
+            button.style.borderTopLeftRadius = 5f;
+            button.style.borderTopRightRadius = 5f;
+            button.style.borderBottomLeftRadius = 5f;
+            button.style.borderBottomRightRadius = 5f;
             return button;
         }
     }

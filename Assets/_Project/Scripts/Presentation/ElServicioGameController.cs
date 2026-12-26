@@ -50,6 +50,9 @@ namespace ElServicio.Presentation
 
         private GameObject _eventWorldRoot;
         private PlayerWaiterController _playerController;
+        private EventFloorplanDefinition _activeFloorplan;
+        private EventVenueBuildResult _activeVenue;
+        private RoomDefinition _currentPlayerRoom;
         private Vector3 _backpackPosition = new Vector3(-7.4f, -3.5f, 0f);
         private Vector3 _exitPosition = new Vector3(7.4f, -3.5f, 0f);
         private string _eventBanner = string.Empty;
@@ -71,6 +74,7 @@ namespace ElServicio.Presentation
         // UI Toolkit root & containers
         private VisualElement _root;
         private VisualElement _panelContainer;
+        private VisualElement _modalOverlayHost;
         private Label _hudTextLabel;
         private Label _promptLabel;
 
@@ -122,8 +126,59 @@ namespace ElServicio.Presentation
                 return;
             }
 
+            UpdateEventClockAndLootSpawns();
+            UpdateCurrentRoomFocus();
             UpdateWaiterTasks();
             UpdateEventPromptsAndInput();
+        }
+
+        private void UpdateEventClockAndLootSpawns()
+        {
+            float prevElapsed = _activeSession.ElapsedSeconds;
+            _activeSession.AdvanceTime(Time.deltaTime);
+
+            IReadOnlyList<SpawnedLootInstance> newlyAppeared = _activeSession.GetNewlyAppearedLoot(prevElapsed);
+            for (int i = 0; i < newlyAppeared.Count; i++)
+            {
+                SpawnedLootInstance loot = newlyAppeared[i];
+                for (int j = 0; j < _lootNodes.Count; j++)
+                {
+                    if (_lootNodes[j].Instance.InstanceId == loot.InstanceId)
+                    {
+                        _lootNodes[j].GameObject.SetActive(true);
+                        _eventBanner = $"{_activeSession.FormattedClockTime} · Apareció en {loot.ZoneName}: {loot.Definition.DisplayName}";
+                        break;
+                    }
+                }
+            }
+        }
+
+        private void UpdateCurrentRoomFocus()
+        {
+            if (_activeFloorplan == null || _playerController == null || _activeVenue == null)
+            {
+                return;
+            }
+
+            Vector3 pos = _playerController.transform.position;
+            RoomDefinition room = _activeFloorplan.FindRoomContaining(pos.x, pos.y);
+            if (room != null && room != _currentPlayerRoom)
+            {
+                _currentPlayerRoom = room;
+                if (cameraController != null)
+                {
+                    cameraController.SetActiveRoomFocus(room, _activeFloorplan.TotalWidth * 0.5f, _activeFloorplan.TotalHeight * 0.5f);
+                }
+            }
+
+            // Smoothly keep only the player's current room illuminated and dim all other rooms.
+            foreach (KeyValuePair<string, SpriteRenderer> pair in _activeVenue.RoomDimOverlays)
+            {
+                float targetAlpha = _currentPlayerRoom != null && pair.Key == _currentPlayerRoom.Id ? 0f : 0.86f;
+                Color c = pair.Value.color;
+                c.a = Mathf.Lerp(c.a, targetAlpha, Time.deltaTime * 6f);
+                pair.Value.color = c;
+            }
         }
 
         private void UpdateHomeNightInput()
@@ -290,6 +345,15 @@ namespace ElServicio.Presentation
             _promptLabel.style.marginTop = 8f;
             _promptLabel.style.fontSize = 13;
             _root.Add(_promptLabel);
+
+            _modalOverlayHost = new VisualElement();
+            _modalOverlayHost.style.position = Position.Absolute;
+            _modalOverlayHost.style.left = 0;
+            _modalOverlayHost.style.right = 0;
+            _modalOverlayHost.style.top = 0;
+            _modalOverlayHost.style.bottom = 0;
+            _modalOverlayHost.pickingMode = PickingMode.Ignore;
+            _root.Add(_modalOverlayHost);
         }
 
         private void EnterHomeNight()
@@ -326,6 +390,7 @@ namespace ElServicio.Presentation
                 $"Pillado: {_state.TimesCaught}/{_progression.FireCaughtThreshold}";
 
             _panelContainer.Clear();
+            ClearModalOverlay();
             if (_isLaptopOpen)
             {
                 IReadOnlyList<ApartmentUpgradeDefinition> homeUpgrades = _shopRotation.GetAvailableHomeUpgrades(_state, BogotaGameCatalog.GetAllUpgrades());
@@ -393,7 +458,8 @@ namespace ElServicio.Presentation
                             RenderHomeUI();
                         }
                     });
-                _panelContainer.Add(overlay);
+                _modalOverlayHost.Add(overlay);
+                _modalOverlayHost.pickingMode = PickingMode.Position;
                 _promptLabel.text = "Portátil BogotáOS abierto  |  Pulsa [Esc] o 'Cerrar' para volver a caminar por la habitación.";
             }
             else if (string.IsNullOrEmpty(_homeStatusNotice))
@@ -431,10 +497,20 @@ namespace ElServicio.Presentation
             RenderHomeUI();
         }
 
+        private void ClearModalOverlay()
+        {
+            if (_modalOverlayHost != null)
+            {
+                _modalOverlayHost.Clear();
+                _modalOverlayHost.pickingMode = PickingMode.Ignore;
+            }
+        }
+
         private void StartEventSession(JobOffer offer)
         {
             _selectedOffer = offer;
             _isLaptopOpen = false;
+            ClearModalOverlay();
             _homeStatusNotice = string.Empty;
             _activeSession = new EventSessionService(offer, _state.PocketCapacity, _state.BackpackCapacity);
             _phase = GamePhase.EventActive;
@@ -458,58 +534,59 @@ namespace ElServicio.Presentation
             CleanupEventWorld();
             _eventWorldRoot = new GameObject("EventWorldRoot");
 
-            Color floorColor = offer.LevelDefinition.Tier switch
-            {
-                EventTier.FamilyEvent => new Color(0.26f, 0.22f, 0.18f),
-                EventTier.CorporateEvent => new Color(0.18f, 0.21f, 0.25f),
-                EventTier.VipMoviePremiere => new Color(0.24f, 0.15f, 0.20f),
-                EventTier.PresidentialInauguration => new Color(0.22f, 0.20f, 0.16f),
-                _ => Color.gray
-            };
+            _activeFloorplan = EventFloorplanCatalog.GetFloorplan(offer.LevelDefinition.Tier);
+            _activeVenue = EventVenueBuilder.Build(_eventWorldRoot.transform, _activeFloorplan);
+            _backpackPosition = new Vector3(_activeFloorplan.SuitcaseX, _activeFloorplan.SuitcaseY, 0f);
+            _exitPosition = new Vector3(_activeFloorplan.ExitX, _activeFloorplan.ExitY, 0f);
 
-            // Wide venue floor (Party Hard style overview)
-            GameObject floor = CreateWorldSprite("VenueFloor", PixelSpriteFactory.CreateSolidSquare(16, floorColor, new Color(0.10f, 0.10f, 0.12f), 16f), Vector3.zero, -20);
-            floor.transform.localScale = new Vector3(18f, 10.5f, 1f);
-
-            // Player waiter (young man in dark clothing)
+            // Player waiter (young man in dark clothing with wall navigation and walk frames)
+            Sprite waiterIdle = HighResPixelArtFactory.CreateYoungManDarkSprite(0);
+            Sprite waiterWalk = HighResPixelArtFactory.CreateYoungManDarkSprite(1);
             GameObject playerObj = CreateWorldSprite(
                 "PlayerWaiter",
-                HighResPixelArtFactory.CreateYoungManDarkSprite(0),
-                new Vector3(0f, -3.2f, 0f),
-                10);
+                waiterIdle,
+                new Vector3(_activeFloorplan.PlayerSpawnX, _activeFloorplan.PlayerSpawnY, 0f),
+                12);
             _playerController = playerObj.AddComponent<PlayerWaiterController>();
-            _playerController.ConfigureBounds(new Vector2(8.3f, 4.5f));
+            _playerController.ConfigureNavigation(_activeVenue.OuterBounds, _activeVenue.WallColliders);
+            _playerController.ConfigureWalkSprites(waiterIdle, waiterWalk);
 
+            _currentPlayerRoom = _activeFloorplan.FindRoomContaining(_activeFloorplan.PlayerSpawnX, _activeFloorplan.PlayerSpawnY);
             if (cameraController != null)
             {
-                cameraController.SetEventMode(_playerController.transform, new Vector2(-3.2f, 3.2f), new Vector2(-1.4f, 1.4f), 6.2f);
+                float halfW = _activeFloorplan.TotalWidth * 0.5f;
+                float halfH = _activeFloorplan.TotalHeight * 0.5f;
+                cameraController.SetEventMode(_playerController.transform, new Vector2(-halfW, halfW), new Vector2(-halfH, halfH), 4.3f);
+                cameraController.SetActiveRoomFocus(_currentPlayerRoom, halfW, halfH);
             }
 
-            // Backpack hideout marker
+            // Suitcase placed inside the separate storage room (bodega)
             CreateWorldSprite(
-                "BackpackHideout",
+                "SuitcaseHideout",
                 HighResPixelArtFactory.CreateBackpackPropSprite(),
                 _backpackPosition,
-                2);
+                6);
 
-            // Exit door marker
+            // Exit door marker inside entry room
             CreateWorldSprite(
                 "ExitDoor",
                 PixelSpriteFactory.CreateSolidSquare(16, new Color(0.75f, 0.55f, 0.20f), new Color(0.25f, 0.18f, 0.08f), 18f),
                 _exitPosition,
-                2);
+                4);
 
-            // Randomized loot items placed across the venue
+            // Randomized loot placed inside their assigned rooms and hidden until their scheduled night time
+            Sprite lootSprite = HighResPixelArtFactory.CreateEventLootSprite();
             for (int i = 0; i < offer.PlannedLoot.Count; i++)
             {
                 SpawnedLootInstance loot = offer.PlannedLoot[i];
-                float angle = (i / (float)Mathf.Max(1, offer.PlannedLoot.Count)) * Mathf.PI * 1.4f + 0.3f;
-                Vector3 pos = new Vector3(Mathf.Cos(angle) * 5.6f, Mathf.Sin(angle) * 2.8f + 0.6f, 0f);
-                GameObject lootObj = CreateWorldSprite(
-                    $"Loot_{loot.Definition.Id}",
-                    HighResPixelArtFactory.CreateEventLootSprite(),
-                    pos,
-                    6);
+                RoomDefinition room = _activeFloorplan.FindRoomByName(loot.ZoneName);
+                float offsetAngle = (i * 1.7f);
+                Vector3 pos = new Vector3(
+                    room.CenterX + Mathf.Cos(offsetAngle) * Mathf.Min(1.8f, room.Width * 0.24f),
+                    room.CenterY + Mathf.Sin(offsetAngle) * Mathf.Min(1.4f, room.Height * 0.22f) - 0.3f,
+                    0f);
+                GameObject lootObj = CreateWorldSprite($"Loot_{loot.Definition.Id}", lootSprite, pos, 7);
+                lootObj.SetActive(loot.AppearAtSeconds <= 0.05f);
                 _lootNodes.Add(new LootWorldNode
                 {
                     Instance = loot,
@@ -518,16 +595,21 @@ namespace ElServicio.Presentation
                 });
             }
 
-            // Waiter tasks
+            // Waiter tasks distributed across non-storage rooms
+            IReadOnlyList<RoomDefinition> serviceRooms = _activeFloorplan.GetNonStorageRooms();
             for (int i = 0; i < offer.LevelDefinition.Tasks.Count; i++)
             {
                 WaiterTaskDefinition task = offer.LevelDefinition.Tasks[i];
-                Vector3 taskPos = new Vector3(-4.5f + i * 4.5f, 1.8f, 0f);
+                RoomDefinition room = serviceRooms[i % serviceRooms.Count];
+                Vector3 taskPos = new Vector3(
+                    room.CenterX + ((i % 2 == 0) ? -1.1f : 1.1f),
+                    room.CenterY - 0.65f,
+                    0f);
                 GameObject marker = CreateWorldSprite(
                     $"Task_{task.Id}",
                     PixelSpriteFactory.CreateSolidSquare(14, new Color(0.30f, 0.65f, 0.90f), new Color(0.08f, 0.20f, 0.32f), 20f),
                     taskPos,
-                    4);
+                    5);
                 _activeTasks.Add(new ActiveTaskRuntime
                 {
                     Definition = task,
@@ -537,35 +619,55 @@ namespace ElServicio.Presentation
                 });
             }
 
-            // Dialogue NPCs patrolling across the room
+            // Dialogue NPCs distributed inside service rooms
             for (int i = 0; i < offer.LevelDefinition.Dialogues.Count; i++)
             {
                 NpcDialogueDefinition dlg = offer.LevelDefinition.Dialogues[i];
+                RoomDefinition room = serviceRooms[(i + 1) % serviceRooms.Count];
+                Vector3[] path = BuildRoomPatrolPath(room, i);
                 GameObject npcObj = CreateWorldSprite(
                     $"Npc_{dlg.NpcId}",
                     HighResPixelArtFactory.CreateEventNpcSprite(new Color(0.58f, 0.28f, 0.38f), new Color(0.22f, 0.15f, 0.12f), false),
-                    new Vector3(-3f + i * 6f, -0.5f, 0f),
-                    8);
+                    path[0],
+                    9);
                 NpcAgentController agent = npcObj.AddComponent<NpcAgentController>();
-                Vector3[] path =
-                {
-                    new Vector3(-5f + i * 3.5f, -0.6f, 0f),
-                    new Vector3(4.5f - i * 3.0f, 1.4f, 0f),
-                    new Vector3(0f + i * 2.5f, -1.5f, 0f)
-                };
-                agent.Initialize(dlg, path, 1.35f, 1.5f);
+                agent.Initialize(dlg, path, 1.25f, 1.8f);
                 _npcAgents.Add(agent);
             }
 
-            // Security cameras
+            // Ambient crowd NPCs scaling with event tier (more people on bigger heists)
+            Color[] guestCoats =
+            {
+                new Color(0.28f, 0.36f, 0.48f),
+                new Color(0.42f, 0.34f, 0.26f),
+                new Color(0.34f, 0.28f, 0.44f),
+                new Color(0.26f, 0.40f, 0.34f)
+            };
+            Color[] hairColors = { new Color(0.16f, 0.14f, 0.13f), new Color(0.30f, 0.22f, 0.16f), new Color(0.12f, 0.12f, 0.15f) };
+            for (int i = 0; i < _activeFloorplan.AmbientNpcCount; i++)
+            {
+                RoomDefinition room = serviceRooms[i % serviceRooms.Count];
+                Vector3[] path = BuildRoomPatrolPath(room, i + 3);
+                Sprite guestSprite = HighResPixelArtFactory.CreateEventNpcSprite(
+                    guestCoats[i % guestCoats.Length],
+                    hairColors[i % hairColors.Length],
+                    false);
+                GameObject guestObj = CreateWorldSprite($"Guest_{i}", guestSprite, path[0], 8);
+                NpcAgentController agent = guestObj.AddComponent<NpcAgentController>();
+                agent.Initialize(null, path, 1.0f + (i % 3) * 0.2f, 1.4f + (i % 4) * 0.5f);
+                _npcAgents.Add(agent);
+            }
+
+            // Security cameras placed inside key rooms (especially restricted zones and corridors)
             for (int i = 0; i < offer.LevelDefinition.CameraCount; i++)
             {
-                Vector3 camPos = new Vector3(-5.5f + i * 5.5f, 4.1f, 0f);
+                RoomDefinition camRoom = serviceRooms[(serviceRooms.Count - 1 - (i % serviceRooms.Count)) % serviceRooms.Count];
+                Vector3 camPos = new Vector3(camRoom.CenterX, camRoom.MaxY - 0.6f, 0f);
                 GameObject camObj = CreateWorldSprite(
                     $"Camera_{i}",
                     PixelSpriteFactory.CreateSolidSquare(12, new Color(0.85f, 0.25f, 0.25f), Color.black, 22f),
                     camPos,
-                    12);
+                    16);
                 GameObject coneObj = CreateWorldSprite(
                     $"CamCone_{i}",
                     PixelSpriteFactory.CreateVisionCone(48, new Color(1f, 0.25f, 0.2f, 0.28f), 14f),
@@ -585,22 +687,21 @@ namespace ElServicio.Presentation
                     coneObj.transform);
             }
 
-            // Security guards
+            // Security guards patrolling key rooms including near the storage room
+            RoomDefinition storageRoom = _activeFloorplan.GetStorageRoom();
             for (int i = 0; i < offer.LevelDefinition.GuardCount; i++)
             {
-                Vector3 startPos = new Vector3(5.8f - i * 4.5f, 0.2f, 0f);
+                RoomDefinition guardRoom = (i == 0 && storageRoom != null)
+                    ? storageRoom
+                    : serviceRooms[(i * 2 + 1) % serviceRooms.Count];
+                Vector3[] path = BuildRoomPatrolPath(guardRoom, i);
                 GameObject guardObj = CreateWorldSprite(
                     $"Guard_{i}",
                     HighResPixelArtFactory.CreateEventNpcSprite(new Color(0.16f, 0.20f, 0.28f), new Color(0.12f, 0.12f, 0.14f), true),
-                    startPos,
-                    9);
+                    path[0],
+                    10);
                 NpcAgentController guardAgent = guardObj.AddComponent<NpcAgentController>();
-                guardAgent.Initialize(null, new[]
-                {
-                    startPos,
-                    new Vector3(-5.2f + i * 3f, 2.2f, 0f),
-                    new Vector3(3.5f - i * 2f, -2.1f, 0f)
-                }, 1.8f, 1.0f);
+                guardAgent.Initialize(null, path, 1.7f, 1.1f);
 
                 GameObject coneObj = CreateWorldSprite(
                     $"GuardCone_{i}",
@@ -613,6 +714,23 @@ namespace ElServicio.Presentation
                 StealthVisionSensor sensor = guardObj.AddComponent<StealthVisionSensor>();
                 sensor.InitializeGuard(3.4f, _playerController.transform, IsPlayerExposedToSecurity, OnDetectedBySecurity, coneObj.transform);
             }
+        }
+
+        private static Vector3[] BuildRoomPatrolPath(RoomDefinition room, int seedOffset)
+        {
+            float padX = Mathf.Min(1.6f, room.Width * 0.26f);
+            float padY = Mathf.Min(1.3f, room.Height * 0.26f);
+            float xLeft = room.CenterX - padX;
+            float xRight = room.CenterX + padX;
+            float yBot = room.CenterY - padY;
+            float yTop = room.CenterY + padY * 0.55f;
+
+            return (seedOffset % 3) switch
+            {
+                0 => new[] { new Vector3(xLeft, yBot, 0f), new Vector3(xRight, yBot, 0f), new Vector3(xRight, yTop, 0f), new Vector3(xLeft, yTop, 0f) },
+                1 => new[] { new Vector3(xRight, yTop, 0f), new Vector3(xLeft, yBot, 0f), new Vector3(xRight, yBot, 0f) },
+                _ => new[] { new Vector3(xLeft, yTop, 0f), new Vector3(xRight, yTop, 0f), new Vector3(xLeft, yBot, 0f) }
+            };
         }
 
         private bool IsPlayerExposedToSecurity()
@@ -916,12 +1034,33 @@ namespace ElServicio.Presentation
 
         private void RefreshEventHud()
         {
+            int pendingCount = 0;
+            int activeCount = 0;
+            for (int i = 0; i < _lootNodes.Count; i++)
+            {
+                SpawnedLootInstance loot = _lootNodes[i].Instance;
+                if (!loot.IsAvailableToSteal)
+                {
+                    continue;
+                }
+
+                if (loot.IsAvailableAt(_activeSession.ElapsedSeconds))
+                {
+                    activeCount++;
+                }
+                else
+                {
+                    pendingCount++;
+                }
+            }
+
+            string roomName = _currentPlayerRoom != null ? _currentPlayerRoom.DisplayName : _selectedOffer.LevelDefinition.Title;
             _hudTextLabel.text =
-                $"{_selectedOffer.LevelDefinition.Title}  |  " +
-                $"Tareas: {_activeSession.CompletedTasks}/{_selectedOffer.LevelDefinition.RequiredWaiterTasks} (Activas: {_activeTasks.Count})  |  " +
+                $"{_activeSession.FormattedClockTime}  |  {roomName}  |  " +
+                $"Tareas: {_activeSession.CompletedTasks}/{_selectedOffer.LevelDefinition.RequiredWaiterTasks}  |  " +
                 $"Bolsillos: {_activeSession.CarriedLoot.Count}/{_activeSession.PocketCapacity}  |  " +
-                $"Mochila: {_activeSession.StashedLoot.Count}/{_activeSession.BackpackCapacity}  |  " +
-                $"Sospecha turno: {_activeSession.SessionSuspicion}  |  {_eventBanner}";
+                $"Maleta (bodega): {_activeSession.StashedLoot.Count}/{_activeSession.BackpackCapacity}  |  " +
+                $"Botines activos: {activeCount} (Próx.: {pendingCount})  |  {_eventBanner}";
         }
 
         private void FinishEventSession()
@@ -968,6 +1107,8 @@ namespace ElServicio.Presentation
         private void EnterEndingScreen()
         {
             _phase = GamePhase.EndingEscaped;
+            _isLaptopOpen = false;
+            ClearModalOverlay();
             apartmentView?.SetMovementEnabled(false);
             CleanupEventWorld();
             _panelContainer.Clear();
@@ -995,7 +1136,7 @@ namespace ElServicio.Presentation
             for (int i = 0; i < _lootNodes.Count; i++)
             {
                 LootWorldNode node = _lootNodes[i];
-                if (!node.Instance.IsAvailableToSteal || !node.GameObject.activeSelf)
+                if (!node.Instance.IsAvailableAt(_activeSession.ElapsedSeconds) || !node.GameObject.activeSelf)
                 {
                     continue;
                 }
@@ -1096,6 +1237,9 @@ namespace ElServicio.Presentation
             _npcAgents.Clear();
             _activeTasks.Clear();
             _playerController = null;
+            _activeFloorplan = null;
+            _activeVenue = null;
+            _currentPlayerRoom = null;
 
             if (_eventWorldRoot != null)
             {
