@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0480086dc4bea274c850554fe1ec68c5, type: 3}
+  m_Name: Apartment03_Usaquen
+  m_EditorClassIdentifier: ElServicio.Data::ElServicio.Data.ApartmentTierSO
+  tier: 3
+  id: apt_usaquen
+  displayName: "Loft en Usaqu\xE9n"
+  districtInBogota: "Usaqu\xE9n"
+  purchaseCost: 4800
+  gridWidth: 7
+  gridHeight: 7
+  description: Apartamento amplio con acabados oscuros, ventanales altos y espacio
+    de sobra para preparar los golpes.
+  lonelinessNote: "Desde arriba se ven las luces de la ciudad, pero no tienes a qui\xE9n
+    llamar."

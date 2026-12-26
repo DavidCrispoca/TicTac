@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28152b6b368c97043bf78a1e0d62ad56, type: 3}
+  m_Name: Level01_Family
+  m_EditorClassIdentifier: ElServicio.Data::ElServicio.Data.EventLevelSO
+  tier: 1
+  id: level_01_family
+  title: Evento Familiar Sencillo
+  locationInBogota: Barrio La Soledad, Teusaquillo
+  description: "Reuni\xF3n familiar \xEDntima en una casa tradicional. Ritmo tranquilo
+    y seguridad m\xEDnima: ideal para aprender el equilibrio entre servicio y sigilo."
+  mapPreviewSummary: "Casa de una planta con sala principal, comedor, balc\xF3n y
+    cuarto de servicio oculto."
+  basePay: 220
+  minimumReputationRequired: 0
+  cameraCount: 0
+  guardCount: 0
+  requiredWaiterTasks: 2
+  backpackHideoutName: Cuarto de servicio
+  spawnZones:
+  - Sala principal
+  - Mesa del comedor
+  - Perchero del corredor
+  - "Balc\xF3n lateral"
+  minRandomLootCount: 3
+  maxRandomLootCount: 5
+  lootPool:
+  - id: fam_watch_basic
+    displayName: Reloj de pulsera sencillo
+    value: 140
+    rarity: 0
+    minigameType: 0
+    minigameDifficulty: 1
+  - id: fam_ring_silver
+    displayName: Anillo de plata
+    value: 165
+    rarity: 0
+    minigameType: 1
+    minigameDifficulty: 1
+  - id: fam_wallet_cash
+    displayName: Billetera con efectivo
+    value: 190
+    rarity: 0
+    minigameType: 0
+    minigameDifficulty: 1
+  - id: fam_perfume
+    displayName: Frasco de perfume importado
+    value: 120
+    rarity: 0
+    minigameType: 1
+    minigameDifficulty: 1
+  - id: fam_gold_chain
+    displayName: Cadena fina olvidada
+    value: 240
+    rarity: 1
+    minigameType: 0
+    minigameDifficulty: 2
+  - id: fam_ornament
+    displayName: Adorno antiguo de sala
+    value: 210
+    rarity: 1
+    minigameType: 1
+    minigameDifficulty: 2
+  tasks:
+  - id: fam_task_1
+    description: Servir bebidas en la mesa central
+    timeLimitSeconds: 35
+    reputationReward: 5
+    tipReward: 45
+    abandonSuspicionPenalty: 10
+  - id: fam_task_2
+    description: "Recoger platos vac\xEDos en el comedor"
+    timeLimitSeconds: 35
+    reputationReward: 5
+    tipReward: 35
+    abandonSuspicionPenalty: 10
+  - id: fam_task_3
+    description: "Llevar caf\xE9 a los invitados del balc\xF3n"
+    timeLimitSeconds: 40
+    reputationReward: 6
+    tipReward: 50
+    abandonSuspicionPenalty: 12
+  dialogues:
+  - npcId: npc_fam_host
+    displayName: Marta Ospina
+    role: Anfitriona
+    greeting: Gracias por venir tan puntual. Por favor atiende primero a los mayores
+      en el comedor.
+    options:
+    - id: fam_opt_1
+      promptText: "Claro que s\xED, enseguida les llevo las bebidas."
+      responseText: Excelente, cualquier cosa me avisas en la cocina.
+      suspicionDelta: -2
+      givesIntelHint: 0
+      hintText: 
+    - id: fam_opt_2
+      promptText: "\xBFD\xF3nde suelen guardar los abrigos y bolsos?"
+      responseText: "Qu\xE9 pregunta tan rara... est\xE1n en la alcoba del fondo,
+        pero no es necesario que entres."
+      suspicionDelta: 16
+      givesIntelHint: 1
+      hintText: Los bolsos de valor suelen quedar cerca del corredor lateral.
+  - npcId: npc_fam_uncle
+    displayName: "Hern\xE1n P\xE9rez"
+    role: Invitado
+    greeting: "Qu\xE9 noche tan fr\xEDa est\xE1 haciendo en Bogot\xE1."
+    options:
+    - id: fam_opt_3
+      promptText: "As\xED es, ya le traigo un caf\xE9 caliente."
+      responseText: "Qu\xE9 amable, muchacho."
+      suspicionDelta: -1
+      givesIntelHint: 0
+      hintText: 
+    - id: fam_opt_4
+      promptText: "Me encanta ese reloj, \xBFse lo quita al lavarse las manos?"
+      responseText: "Mmm, mejor conc\xE9ntrate en tu trabajo."
+      suspicionDelta: 26
+      givesIntelHint: 0
+      hintText: 

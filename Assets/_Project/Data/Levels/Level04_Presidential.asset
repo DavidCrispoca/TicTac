@@ -1,0 +1,128 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28152b6b368c97043bf78a1e0d62ad56, type: 3}
+  m_Name: Level04_Presidential
+  m_EditorClassIdentifier: ElServicio.Data::ElServicio.Data.EventLevelSO
+  tier: 4
+  id: level_04_presidential
+  title: "Posesi\xF3n Presidencial"
+  locationInBogota: "Centro Hist\xF3rico, Palacio de Nari\xF1o"
+  description: "El golpe final. M\xE1xima vigilancia, protocolo estricto y botines
+    de alt\xEDsimo valor que permiten asegurar la huida del pa\xEDs."
+  mapPreviewSummary: "Gran sal\xF3n de recepci\xF3n, galer\xEDa de retratos, antesala
+    diplom\xE1tica, m\xFAltiples c\xE1maras y escoltas."
+  basePay: 1800
+  minimumReputationRequired: 80
+  cameraCount: 3
+  guardCount: 3
+  requiredWaiterTasks: 3
+  backpackHideoutName: Montacargas de cocina
+  spawnZones:
+  - Mesa de honor
+  - "Galer\xEDa de retratos"
+  - "Antesala diplom\xE1tica"
+  - "Sal\xF3n protocolar"
+  - Terraza interior
+  minRandomLootCount: 4
+  maxRandomLootCount: 6
+  lootPool:
+  - id: pres_brooch
+    displayName: Broche ceremonial de esmeraldas
+    value: 4200
+    rarity: 3
+    minigameType: 0
+    minigameDifficulty: 5
+  - id: pres_watch
+    displayName: Reloj conmemorativo oficial
+    value: 3600
+    rarity: 3
+    minigameType: 1
+    minigameDifficulty: 5
+  - id: pres_medallion
+    displayName: "Medall\xF3n hist\xF3rico de colecci\xF3n"
+    value: 3900
+    rarity: 3
+    minigameType: 0
+    minigameDifficulty: 4
+  - id: pres_briefcase
+    displayName: "Portafolios diplom\xE1tico con divisas"
+    value: 4800
+    rarity: 3
+    minigameType: 1
+    minigameDifficulty: 5
+  - id: pres_tiara
+    displayName: "Peineta de gala de dise\xF1ador"
+    value: 3100
+    rarity: 2
+    minigameType: 0
+    minigameDifficulty: 4
+  - id: pres_seal_pen
+    displayName: Pluma ceremonial de firma
+    value: 2850
+    rarity: 2
+    minigameType: 1
+    minigameDifficulty: 4
+  tasks:
+  - id: pres_task_1
+    description: Servir vino en la mesa de honor
+    timeLimitSeconds: 24
+    reputationReward: 10
+    tipReward: 260
+    abandonSuspicionPenalty: 22
+  - id: pres_task_2
+    description: "Atender delegaci\xF3n diplom\xE1tica"
+    timeLimitSeconds: 24
+    reputationReward: 10
+    tipReward: 250
+    abandonSuspicionPenalty: 22
+  - id: pres_task_3
+    description: "Retirar cristaler\xEDa antes del protocolo"
+    timeLimitSeconds: 22
+    reputationReward: 12
+    tipReward: 300
+    abandonSuspicionPenalty: 25
+  dialogues:
+  - npcId: npc_pres_proto
+    displayName: Roberto Lleras
+    role: Jefe de Protocolo
+    greeting: Cualquier movimiento fuera de lugar se reporta de inmediato al esquema
+      de seguridad.
+    options:
+    - id: pres_opt_1
+      promptText: "Entendido, mantendr\xE9 la l\xEDnea de servicio."
+      responseText: Bien. No se salga del guion.
+      suspicionDelta: -3
+      givesIntelHint: 0
+      hintText: 
+    - id: pres_opt_2
+      promptText: "\xBFD\xF3nde queda la b\xF3veda de obsequios?"
+      responseText: "Eso est\xE1 estrictamente restringido. No vuelva a preguntar."
+      suspicionDelta: 24
+      givesIntelHint: 1
+      hintText: "La antesala diplom\xE1tica tiene un punto ciego junto a los ventanales."
+  - npcId: npc_pres_guest
+    displayName: Elena Vargas
+    role: Delegada Internacional
+    greeting: "Qu\xE9 noche tan solemne en el centro de Bogot\xE1."
+    options:
+    - id: pres_opt_3
+      promptText: Es un honor atender su mesa.
+      responseText: "Muchas gracias por su atenci\xF3n."
+      suspicionDelta: -2
+      givesIntelHint: 0
+      hintText: 
+    - id: pres_opt_4
+      promptText: "Necesito que me deje pasar al sal\xF3n privado."
+      responseText: Voy a llamar a un escolta ahora mismo.
+      suspicionDelta: 35
+      givesIntelHint: 0
+      hintText: 

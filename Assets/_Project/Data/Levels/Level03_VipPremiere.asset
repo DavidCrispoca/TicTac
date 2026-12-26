@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28152b6b368c97043bf78a1e0d62ad56, type: 3}
+  m_Name: Level03_VipPremiere
+  m_EditorClassIdentifier: ElServicio.Data::ElServicio.Data.EventLevelSO
+  tier: 3
+  id: level_03_vip_premiere
+  title: "Estreno VIP de Pel\xEDcula"
+  locationInBogota: Zona T, Chapinero Alto
+  description: "Gala privada con alta densidad de invitados, prensa y seguridad reforzada.
+    Es el escal\xF3n clave para acercarse al contacto de documentos falsos."
+  mapPreviewSummary: Lobby amplio, alfombra roja, lounge VIP, pasillo de camerinos
+    y vestuario de catering oculto.
+  basePay: 950
+  minimumReputationRequired: 55
+  cameraCount: 2
+  guardCount: 2
+  requiredWaiterTasks: 3
+  backpackHideoutName: Vestuario de catering
+  spawnZones:
+  - Lounge VIP
+  - Alfombra roja
+  - Camerinos
+  - "Barra de champa\xF1a"
+  - Palco de prensa
+  minRandomLootCount: 4
+  maxRandomLootCount: 6
+  lootPool:
+  - id: vip_necklace
+    displayName: "Collar de esmeraldas peque\xF1as"
+    value: 1450
+    rarity: 2
+    minigameType: 0
+    minigameDifficulty: 3
+  - id: vip_watch_swiss
+    displayName: "Reloj suizo de colecci\xF3n"
+    value: 1650
+    rarity: 2
+    minigameType: 1
+    minigameDifficulty: 4
+  - id: vip_bag_luxury
+    displayName: "Bolso de edici\xF3n limitada"
+    value: 1180
+    rarity: 2
+    minigameType: 0
+    minigameDifficulty: 3
+  - id: vip_camera_lens
+    displayName: Lente profesional de cine
+    value: 1320
+    rarity: 2
+    minigameType: 1
+    minigameDifficulty: 3
+  - id: vip_cufflinks
+    displayName: Mancornas de oro
+    value: 980
+    rarity: 1
+    minigameType: 0
+    minigameDifficulty: 3
+  - id: vip_cash_pouch
+    displayName: "Estuche con d\xF3lares de producci\xF3n"
+    value: 1800
+    rarity: 3
+    minigameType: 1
+    minigameDifficulty: 4
+  tasks:
+  - id: vip_task_1
+    description: "Servir champa\xF1a en el sal\xF3n VIP"
+    timeLimitSeconds: 26
+    reputationReward: 8
+    tipReward: 150
+    abandonSuspicionPenalty: 18
+  - id: vip_task_2
+    description: Reponer bandejas en la alfombra roja
+    timeLimitSeconds: 26
+    reputationReward: 8
+    tipReward: 140
+    abandonSuspicionPenalty: 18
+  - id: vip_task_3
+    description: Atender mesa del elenco principal
+    timeLimitSeconds: 24
+    reputationReward: 10
+    tipReward: 190
+    abandonSuspicionPenalty: 20
+  dialogues:
+  - npcId: npc_vip_prod
+    displayName: Valentina Mora
+    role: Productora Ejecutiva
+    greeting: La prensa entra en cinco minutos. No quiero una sola mesa desatendida.
+    options:
+    - id: vip_opt_1
+      promptText: "Todo listo en el sector VIP, se\xF1ora."
+      responseText: "As\xED se trabaja. Mant\xE9n la discreci\xF3n."
+      suspicionDelta: -3
+      givesIntelHint: 0
+      hintText: 
+    - id: vip_opt_2
+      promptText: "\xBFLos guardias rotan hacia los camerinos?"
+      responseText: "Ese detalle solo lo maneja seguridad. Vuelve al sal\xF3n."
+      suspicionDelta: 19
+      givesIntelHint: 1
+      hintText: El pasillo de camerinos queda descubierto durante el brindis.
+  - npcId: npc_vip_actor
+    displayName: "Sebasti\xE1n V\xE9lez"
+    role: Invitado VIP
+    greeting: Demasiados flashes esta noche.
+    options:
+    - id: vip_opt_3
+      promptText: "Le dejo un vaso de agua lejos de las c\xE1maras."
+      responseText: Me salvaste la noche.
+      suspicionDelta: -2
+      givesIntelHint: 0
+      hintText: 
+    - id: vip_opt_4
+      promptText: Dicen que guarda su reloj en el estuche del fondo.
+      responseText: "\xBFC\xF3mo sabes eso? Seguridad deber\xEDa revisar al personal."
+      suspicionDelta: 30
+      givesIntelHint: 0
+      hintText: 

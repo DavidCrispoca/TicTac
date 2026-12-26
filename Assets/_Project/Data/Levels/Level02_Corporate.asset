@@ -1,0 +1,126 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 28152b6b368c97043bf78a1e0d62ad56, type: 3}
+  m_Name: Level02_Corporate
+  m_EditorClassIdentifier: ElServicio.Data::ElServicio.Data.EventLevelSO
+  tier: 2
+  id: level_02_corporate
+  title: Evento Empresarial
+  locationInBogota: Centro Financiero, Calle 72
+  description: "C\xF3ctel corporativo con vigilancia activa. Aparecen c\xE1maras
+    fijas y guardias atentos a las zonas ejecutivas."
+  mapPreviewSummary: "Sal\xF3n ejecutivo con barras laterales, zona de conferencias,
+    c\xE1mara fija y dep\xF3sito de insumos."
+  basePay: 480
+  minimumReputationRequired: 30
+  cameraCount: 1
+  guardCount: 1
+  requiredWaiterTasks: 2
+  backpackHideoutName: "Dep\xF3sito de insumos"
+  spawnZones:
+  - Mesa de socios
+  - Barra norte
+  - Perchero ejecutivo
+  - "Sal\xF3n de conferencias"
+  minRandomLootCount: 4
+  maxRandomLootCount: 5
+  lootPool:
+  - id: corp_watch_exec
+    displayName: Reloj ejecutivo de acero
+    value: 480
+    rarity: 1
+    minigameType: 0
+    minigameDifficulty: 2
+  - id: corp_tablet
+    displayName: Tableta corporativa
+    value: 420
+    rarity: 1
+    minigameType: 1
+    minigameDifficulty: 2
+  - id: corp_fountain_pen
+    displayName: "Estilogr\xE1fica de lujo"
+    value: 360
+    rarity: 1
+    minigameType: 0
+    minigameDifficulty: 2
+  - id: corp_envelope
+    displayName: Sobre con bonos en efectivo
+    value: 620
+    rarity: 2
+    minigameType: 1
+    minigameDifficulty: 3
+  - id: corp_sunglasses
+    displayName: "Gafas de dise\xF1ador"
+    value: 390
+    rarity: 1
+    minigameType: 1
+    minigameDifficulty: 2
+  - id: corp_earbuds
+    displayName: Auriculares premium
+    value: 450
+    rarity: 1
+    minigameType: 0
+    minigameDifficulty: 2
+  tasks:
+  - id: corp_task_1
+    description: "Entregar canap\xE9s en la sala de juntas"
+    timeLimitSeconds: 30
+    reputationReward: 6
+    tipReward: 80
+    abandonSuspicionPenalty: 14
+  - id: corp_task_2
+    description: Rellenar copas junto al escenario
+    timeLimitSeconds: 30
+    reputationReward: 6
+    tipReward: 75
+    abandonSuspicionPenalty: 14
+  - id: corp_task_3
+    description: Atender mesa de socios directores
+    timeLimitSeconds: 28
+    reputationReward: 8
+    tipReward: 95
+    abandonSuspicionPenalty: 16
+  dialogues:
+  - npcId: npc_corp_dir
+    displayName: "Andr\xE9s Salgado"
+    role: Director de Operaciones
+    greeting: "Necesitamos que la ronda de copas est\xE9 lista antes del discurso."
+    options:
+    - id: corp_opt_1
+      promptText: "En dos minutos est\xE1 servida toda la fila."
+      responseText: Perfecto, buen ritmo.
+      suspicionDelta: -3
+      givesIntelHint: 0
+      hintText: 
+    - id: corp_opt_2
+      promptText: "\xBFLas c\xE1maras del sal\xF3n graban todo el tiempo?"
+      responseText: "S\xED, por pol\xEDtica de la firma. \xBFPor qu\xE9 lo preguntas?"
+      suspicionDelta: 18
+      givesIntelHint: 1
+      hintText: "La c\xE1mara central barre cada pocos segundos."
+  - npcId: npc_corp_hr
+    displayName: Camila Rojas
+    role: Invitada Ejecutiva
+    greeting: "Esta cena se est\xE1 extendiendo m\xE1s de lo previsto."
+    options:
+    - id: corp_opt_3
+      promptText: "\xBFLe traigo agua con gas?"
+      responseText: Por favor, te lo agradezco.
+      suspicionDelta: -1
+      givesIntelHint: 0
+      hintText: 
+    - id: corp_opt_4
+      promptText: "Vi que dej\xF3 un sobre en el abrigo."
+      responseText: "\xBFDisculpa? No te metas en mis cosas."
+      suspicionDelta: 28
+      givesIntelHint: 0
+      hintText: 

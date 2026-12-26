@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0480086dc4bea274c850554fe1ec68c5, type: 3}
+  m_Name: Apartment04_Rosales
+  m_EditorClassIdentifier: ElServicio.Data::ElServicio.Data.ApartmentTierSO
+  tier: 4
+  id: apt_rosales
+  displayName: Penthouse en Los Rosales
+  districtInBogota: Los Rosales
+  purchaseCost: 9500
+  gridWidth: 8
+  gridHeight: 8
+  description: "Lujo absoluto sobre los cerros orientales. M\xE1rmol, silencio y
+    una vista que podr\xEDa ser de cualquiera que no necesite esconderse."
+  lonelinessNote: "Es el lugar m\xE1s grande que has habitado y el m\xE1s vac\xEDo."
