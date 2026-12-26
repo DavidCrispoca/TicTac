@@ -1,123 +1,69 @@
-using System;
 using System.IO;
+using ElServicio.Data;
+using ElServicio.Domain;
 using NUnit.Framework;
-using TicTac.Data;
-using TicTac.Domain;
 
-namespace TicTac.Tests.EditMode
+namespace ElServicio.Tests.EditMode
 {
-    [TestFixture]
     public sealed class SaveSystemTests
     {
         [Test]
-        public void CreateSnapshotAndFromSnapshot_RoundTripsFullSessionState()
+        public void SnapshotRoundTrip_PreservesCareerStateAndLootReferences()
         {
-            GameProgressionService original = new GameProgressionService();
-            original.ChooseWorkday(WorkdayChoice.FullShift);
-            original.PostponePersonalItem("Invitación a cenar");
-            original.AdvanceDay();
-            original.ChooseWorkday(WorkdayChoice.SkipShift);
-            original.AdvanceDay();
+            CareerState original = CareerState.CreateNew();
+            original.NightNumber = 5;
+            original.Money = 4320;
+            original.SetReputation(62);
+            original.SetSuspicion(41);
+            original.TimesCaught = 1;
+            original.PocketCapacity = 3;
+            original.BackpackCapacity = 9;
+            original.CurrentApartment = ApartmentTier.StudioTeusaquillo;
+            original.OwnedUpgradeIds.Add("upg_backpack_pro");
+            original.FakeDocumentsContactUnlocked = true;
+            original.StashedLootToSell.Add(BogotaGameCatalog.FindLootById("corp_watch_exec"));
 
-            GameSaveSnapshot snapshot = original.CreateSnapshot(
-                highestUnlockedActIndex: 2,
-                caseCursor: 5,
-                eventCursor: 3,
-                letterCursor: 1);
+            GameSaveSnapshot snapshot = GameSaveSnapshot.FromState(original);
+            CareerState restored = snapshot.ToState(BogotaGameCatalog.FindLootById);
 
-            GameProgressionService restored = GameProgressionService.FromSnapshot(snapshot);
-
-            Assert.AreEqual(original.State.ActIndex, restored.State.ActIndex);
-            Assert.AreEqual(original.State.CurrentAct, restored.State.CurrentAct);
-            Assert.AreEqual(original.State.WeekInAct, restored.State.WeekInAct);
-            Assert.AreEqual(original.State.CurrentDay, restored.State.CurrentDay);
-            Assert.AreEqual(original.State.ElapsedCalendarDays, restored.State.ElapsedCalendarDays);
-            Assert.AreEqual(original.State.FullDaysWorked, restored.State.FullDaysWorked);
-            Assert.AreEqual(original.State.DaysSkipped, restored.State.DaysSkipped);
-            Assert.AreEqual(original.State.PostponedPersonalItems, restored.State.PostponedPersonalItems);
-            Assert.AreEqual(original.State.Stats.PhysicalHealth, restored.State.Stats.PhysicalHealth);
-            Assert.AreEqual(original.State.Stats.MentalHealth, restored.State.Stats.MentalHealth);
-            Assert.AreEqual(original.State.Stats.Money, restored.State.Stats.Money);
-            Assert.AreEqual(original.State.Stats.Bonds, restored.State.Stats.Bonds);
-            Assert.AreEqual(original.State.Stats.MaxHealthCap, restored.State.Stats.MaxHealthCap);
-            Assert.AreEqual(1, restored.State.PostponedLetters.Count);
-            Assert.AreEqual("Invitación a cenar", restored.State.PostponedLetters[0].Title);
-            Assert.AreEqual(2, snapshot.highestUnlockedActIndex);
-            Assert.AreEqual(5, snapshot.caseCursor);
-            Assert.AreEqual(3, snapshot.eventCursor);
-            Assert.AreEqual(1, snapshot.letterCursor);
+            Assert.AreEqual(original.NightNumber, restored.NightNumber);
+            Assert.AreEqual(original.Money, restored.Money);
+            Assert.AreEqual(original.Reputation, restored.Reputation);
+            Assert.AreEqual(original.Suspicion, restored.Suspicion);
+            Assert.AreEqual(original.TimesCaught, restored.TimesCaught);
+            Assert.AreEqual(original.CurrentApartment, restored.CurrentApartment);
+            Assert.AreEqual(1, restored.StashedLootToSell.Count);
+            Assert.AreEqual("corp_watch_exec", restored.StashedLootToSell[0].Id);
+            Assert.IsTrue(restored.OwnsUpgrade("upg_backpack_pro"));
         }
 
         [Test]
-        public void StartAtAct_InitializesRequestedSeasonWithExpectedCap()
+        public void JsonFileSaveRepository_SavesLoadsAndDeletesFile()
         {
-            GameProgressionService autumn = GameProgressionService.StartAtAct(SeasonAct.Autumn);
-
-            Assert.AreEqual(SeasonAct.Autumn, autumn.State.CurrentAct);
-            Assert.AreEqual(2, autumn.State.ActIndex);
-            Assert.AreEqual(75, autumn.State.Stats.MaxHealthCap);
-            Assert.AreEqual(WorkWeekDay.Monday, autumn.State.CurrentDay);
-            Assert.Greater(autumn.State.ElapsedCalendarDays, 0);
-        }
-
-        [Test]
-        public void JsonFileSaveRepository_HandlesSaveLoadDeleteAndCorruptFile()
-        {
-            string tempDir = Path.Combine(Path.GetTempPath(), $"tictac_test_{Guid.NewGuid():N}");
-            string tempFile = Path.Combine(tempDir, "save.json");
-            JsonFileSaveRepository repo = new JsonFileSaveRepository(
-                customFilePath: tempFile,
-                serialize: snap => $"{snap.actIndex}|{snap.highestUnlockedActIndex}|{snap.postponedLetters.Length}|{snap.postponedLetters[0].title}",
-                deserialize: raw =>
-                {
-                    string[] parts = raw.Split('|');
-                    if (parts.Length != 4)
-                    {
-                        throw new FormatException("Invalid save format.");
-                    }
-
-                    return new GameSaveSnapshot
-                    {
-                        actIndex = int.Parse(parts[0]),
-                        highestUnlockedActIndex = int.Parse(parts[1]),
-                        postponedLetters = new[]
-                        {
-                            new PostponedLetterDto { title = parts[3] }
-                        }
-                    };
-                },
-                logWarning: _ => { });
+            string tempFile = Path.Combine(Path.GetTempPath(), $"el_servicio_test_{System.Guid.NewGuid():N}.json");
+            JsonFileSaveRepository repo = new JsonFileSaveRepository(tempFile);
 
             try
             {
                 Assert.IsFalse(repo.HasSave());
-                Assert.IsNull(repo.Load());
 
-                GameProgressionService service = GameProgressionService.StartAtAct(SeasonAct.Summer);
-                service.PostponePersonalItem("Dos entradas para el concierto");
-                GameSaveSnapshot snapshot = service.CreateSnapshot(1, 2, 1, 1);
+                CareerState state = CareerState.CreateNew();
+                state.Money = 1234;
+                repo.Save(GameSaveSnapshot.FromState(state));
 
-                repo.Save(snapshot);
                 Assert.IsTrue(repo.HasSave());
-
                 GameSaveSnapshot loaded = repo.Load();
                 Assert.IsNotNull(loaded);
-                Assert.AreEqual((int)SeasonAct.Summer, loaded.actIndex);
-                Assert.AreEqual(1, loaded.highestUnlockedActIndex);
-                Assert.AreEqual(1, loaded.postponedLetters.Length);
-                Assert.AreEqual("Dos entradas para el concierto", loaded.postponedLetters[0].title);
-
-                File.WriteAllText(tempFile, "{ invalid json :::");
-                Assert.IsNull(repo.Load());
+                Assert.AreEqual(1234, loaded.money);
 
                 repo.DeleteSave();
                 Assert.IsFalse(repo.HasSave());
             }
             finally
             {
-                if (Directory.Exists(tempDir))
+                if (File.Exists(tempFile))
                 {
-                    Directory.Delete(tempDir, true);
+                    File.Delete(tempFile);
                 }
             }
         }

@@ -1,9 +1,9 @@
 {
-  "name": "TicTac.Tests.EditMode",
-  "rootNamespace": "TicTac.Tests.EditMode",
+  "name": "ElServicio.Tests.EditMode",
+  "rootNamespace": "ElServicio.Tests.EditMode",
   "references": [
-    "TicTac.Domain",
-    "TicTac.Data"
+    "ElServicio.Domain",
+    "ElServicio.Data"
   ],
   "includePlatforms": [
     "Editor"
