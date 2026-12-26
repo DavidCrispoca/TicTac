@@ -1,6 +1,6 @@
-# Tic Tac — Documento de Diseño y Guion Narrativo
+# El Servicio — Documento de Diseño y Guion Narrativo
 
-> Documento base de diseño narrativo, mecánicas, estructura y dirección artística para el desarrollo en Unity 2D.
+> Documento base de diseño sistémico, mecánicas, estructura de niveles, dirección visual y arco narrativo para el desarrollo en Unity 6 (2D URP).
 
 ---
 
@@ -8,213 +8,170 @@
 
 | Campo | Detalle |
 | :--- | :--- |
-| **Título provisional** | *Tic Tac* |
-| **Género** | Simulación burocrática narrativa / Drama cotidiano 2D |
-| **Estética** | Pixel art 2D nostálgico estilo *Stardew Valley* (cálido al inicio, progresivamente desaturado) |
-| **Referencia jugable** | *Papers, Please* (escritorio táctil y verificación de documentos) + diorama ambiental vivo |
-| **Duración objetivo** | 90 a 120 minutos (máximo 2 horas) |
-| **Estructura narrativa** | Historia lineal con toma de decisiones acotada y finales convergentes |
-| **Motor objetivo** | Unity 2D (URP + Pixel Perfect Camera) |
+| **Título provisional** | *El Servicio* |
+| **Género** | Sigilo social, simulación de servicio y gestión 2D |
+| **Ambientación** | Bogotá, Colombia |
+| **Estética** | Pixel art 2D de alto detalle |
+| **Motor objetivo** | Unity 6 (2D URP) |
+| **Alcance inicial** | 4 niveles jugables + apartamento personalizable + cierre narrativo |
+| **Estructura narrativa** | Progresión escalonada por eventos con cierre narrativo único |
 
 ### Premisa central
 
-El protagonista comienza una vida tranquila trabajando como clasificador de préstamos en una gran corporación financiera. Su único compañero constante en el escritorio es **Tic Tac**, un reloj de mesa expresivo que lo guía en sus jornadas, organiza sus pendientes y celebra cada avance.
+El protagonista trabaja como mesero de catering en Bogotá y utiliza su uniforme como fachada para robar a los asistentes de las cenas y eventos a los que es invitado. Comienza en reuniones pequeñas y, gracias a su desempeño como trabajador y a las ganancias de sus robos, accede progresivamente a celebraciones corporativas, estrenos exclusivos y recepciones de alto perfil con botines cada vez más valiosos.
 
-Con el paso de las semanas, los meses y los años, el jugador descubre —sin que el juego se lo advierta mediante un discurso— que cada decisión orientada a sostener la rutina consume lo único irrecuperable: el tiempo. Al final de la partida, todos los caminos convergen en el mismo escenario: días cada vez más cortos, colores opacos, salud deteriorada y ausencia de visitas. Cuando la bandeja de entrada queda finalmente vacía y Tic Tac se detiene, el protagonista comprende que el tiempo era el recurso más valioso.
-
----
-
-## 2. Personajes y Entorno
-
-### El Protagonista
-Un joven recién contratado como analista clasificador en el departamento de créditos de una corporación muy importante. No tiene grandes ambiciones ni es un héroe: quiere estabilidad, tranquilidad y cumplir con su trabajo. A lo largo de la historia nunca se convierte en una caricatura; simplemente aprende a postergar su propia vida.
-
-### Tic Tac (Compañero Reloj)
-Un reloj de escritorio de estilo clásico en pixel art, con manecillas y gestos sutiles que reaccionan al ritmo del jugador (alegre, concentrado, apresurado, cansado, inmóvil).
-- **Rol narrativo**: No es un villano. Representa el hábito cotidiano de medir el valor de cada día en tareas resueltas y repetir *"primero termina esto y después descansas"*.
-- **Evolución**:
-  - En los primeros actos es cálido, paciente y alentador.
-  - En los actos intermedios acelera su tono y promueve la eficiencia y el cumplimiento de metas.
-  - En el acto final su pulso se vuelve pesado y constante hasta detenerse por completo cuando no queda ningún correo por clasificar.
-
-### El Entorno (Pantalla Dividida)
-La partida transcurre en una única habitación vista desde un ángulo fijo, dividida en dos capas que dialogan constantemente:
-
-1. **La Ventana y la Habitación (~35% superior)**
-   - Diorama pixel art vivo que refleja el paso del tiempo sin necesidad de texto.
-   - Muestra el ciclo solar, las cuatro estaciones, el clima, una planta de interior que crece o se marchita, fotografías en la pared y las visitas esporádicas de amigos o vecinos.
-   - Conforme avanzan los actos, la luz se apaga, los detalles cálidos pierden color y la ventana se vuelve cada vez más silenciosa.
-
-2. **El Escritorio de Trabajo (~65% inferior)**
-   - Zona táctil inspirada en *Papers, Please*.
-   - Contiene la bandeja de correos/expedientes, el espacio de inspección de documentos, el manual de políticas de la empresa, los cuatro sellos o bandejas de resolución y a **Tic Tac**.
-   - Una bandeja lateral acumula físicamente los recordatorios personales y cartas pospuestas a lo largo de toda la partida.
+Al terminar cada jornada regresa a su apartamento, donde vende los artículos sustraídos, administra su dinero, mejora o cambia su vivienda y revisa las ofertas de trabajo y los mensajes de sus jefes. Su objetivo es reunir suficiente capital, conseguir un contacto para obtener documentos falsos, ejecutar el golpe final en la posesión presidencial y huir del país. Sin embargo, al cumplir su meta descubre el costo real de esa vida: no tiene familia ni amigos, vive escondido bajo otra identidad y carece de un futuro compartido con alguien.
 
 ---
 
-## 3. Sistema de Estadísticas
+## 2. Dirección Visual y Cámaras
 
-El jugador gestiona cuatro estadísticas interdependientes. Las tres primeras sostienen el ciclo económico y de desgaste; la cuarta funciona como indicador silencioso de la trampa narrativa.
+El proyecto se apoya en pixel art 2D de alto detalle, con escenarios amplios y una identidad urbana ambientada en distintos sectores y estratos de Bogotá. Se contemplan inicialmente dos configuraciones de cámara diferenciadas según la fase de juego:
 
-| Estadística | Rango | Función principal | Comportamiento a lo largo del juego |
+1. **Fase Evento — Cámara estilo *Party Hard***
+   - Ofrece una vista amplia del escenario completo para leer rutas de seguridad, flujo de invitados y ubicaciones clave.
+   - Mantiene el foco visual y la atención en la zona donde se encuentra el jugador.
+   - Prioriza escenarios más grandes y con mayor detalle ambiental que las referencias clásicas del género.
+
+2. **Fase Casa / Apartamento — 2D Isométrico (`Isometric Z As Y`)**
+   - Perspectiva isométrica 2D vista desde una esquina superior del espacio.
+   - Permite visualizar y organizar el mobiliario con claridad para personalizar la habitación, mejorar el equipamiento o mudarse a una vivienda superior a medida que aumenta el dinero disponible.
+   - Funciona como un indicador visual silencioso de la historia: aunque el apartamento crece en tamaño y lujo, progresivamente transmite mayor frialdad y ausencia de compañía.
+
+> **Nota de prototipado:** durante las primeras iteraciones se mantendrán ambas vistas en paralelo. Una vez validada la jugabilidad en ambos contextos, se evaluará si conservar el contraste entre proyecciones o unificar el estilo de cámara.
+
+---
+
+## 3. Core Loop (Ciclo Nocturno y de Evento)
+
+El juego alterna continuamente entre dos fases complementarias: la **Fase Casa (preparación y gestión)** y la **Fase Evento (servicio, sigilo y robo)**.
+
+### 3.1. Fase Casa y Preparación Nocturna
+
+Cada noche, al regresar del evento anterior, el jugador gestiona su progreso y prepara el siguiente turno:
+
+- **Recepción y búsqueda de ofertas:** si mantiene una buena reputación como mesero, recibe invitaciones entrantes de mejor nivel y con botines más atractivos. Si su reputación cae o es despedido, deja de recibir ofertas buenas y debe buscar turnos manualmente, generalmente con peor paga y menor valor potencial.
+- **Preparación del golpe:** antes de aceptar e iniciar un evento, el jugador puede inspeccionar el **mapa del escenario** y revisar la lista de **posibles botines** que estarán disponibles esa noche.
+- **Aleatorización de botines:** los objetos robables de cada nivel no son fijos. Cada vez que se genera una oferta o se repite un escenario, el juego selecciona aleatoriamente un subconjunto del catálogo de botines del nivel y distribuye sus ubicaciones. Esto evita que el recorrido sea idéntico entre intentos y mantiene interesante repetir eventos (tanto para jugar limpio como tras perder acceso a ofertas superiores).
+- **Venta de artículos robados:** los objetos guardados en la mochila durante el evento se comercializan desde casa para convertir el botín en liquidez.
+- **Gestión del apartamento:** inversión en personalización, mejoras funcionales o estéticas y mudanza a viviendas más amplias o exclusivas.
+- **Mensajes y contactos:** lectura de comunicaciones de los jefes (advertencias sobre irregularidades, avisos de sospecha o confirmación de ascensos) y seguimiento de contactos clandestinos para desbloquear la documentación falsa.
+
+### 3.2. Fase Evento (Servicio, Sigilo, Robo y Diálogos)
+
+Dentro del evento el jugador cuenta con libertad de movimiento por todo el escenario y debe equilibrar constantemente su papel de mesero con sus actividades de robo.
+
+- **Tareas de mesero (progresión obligatoria):** cumplir pedidos, servir mesas y atender requerimientos de los asistentes no es opcional. Un buen desempeño incrementa la **Reputación como Mesero**, requisito indispensable para acceder a contratos con mejores botines. Abandonar o descuidar tareas aumenta directamente la **Sospecha** y deteriora la calidad de futuras ofertas.
+- **Sigilo y lectura del movimiento:** los NPCs circulan dinámicamente por el escenario, formando grupos y dejando espacios vacíos momentáneos donde resulta más seguro robar. El jugador debe leer esas ventanas de oportunidad mientras evita el campo de visión de cámaras de seguridad y guardias.
+- **Robo de alto riesgo (minijuegos):** aunque el enfoque ideal es actuar sin ser visto, el jugador puede intentar robar incluso frente a NPCs resolviendo **minijuegos breves contrarreloj** (pulsación de secuencias específicas de teclas o precisión con el mouse). La dificultad del minijuego aumenta en función del valor del objeto.
+- **Capacidad máxima y mochila:** el jugador solo puede transportar una cantidad limitada de objetos robados encima. Cuando alcanza el límite (o antes de exponerse demasiado), debe evadir cámaras y seguridad para desplazarse a un punto oculto del escenario y guardar el botín en su **mochila**, liberando espacio para continuar.
+- **Diálogos con NPCs:** tanto invitados como miembros del personal disponen de diálogos interactivos. Conversar con ellos permite conocer el entorno y sostener la fachada, pero elegir momentos o respuestas inadecuadas también puede levantar sospecha.
+
+---
+
+## 4. Sistemas de Estadísticas, Sospecha y Consecuencias
+
+El diseño apuesta por el **sigilo social y las consecuencias sistémicas**: los errores no provocan una pantalla de derrota artificial que obligue a recargar partida, sino que alteran el estatus del jugador dentro del mundo del juego.
+
+### Tabla de estadísticas principales
+
+| Estadística | Función | Cómo sube | Cómo baja / consecuencia |
 | :--- | :--- | :--- | :--- |
-| **Salud Física** | 0 – 100 | Energía y bienestar corporal. | Se reduce al trabajar jornadas completas. El límite máximo recuperable desciende en los actos avanzados. |
-| **Salud Mental** | 0 – 100 | Lucidez, ánimo y tolerancia al estrés. | Cae ante jornadas extensas, casos moralmente incómodos, presión de tiempo y monotonía. |
-| **Dinero** | ≥ 0 | Estabilidad económica para gastos fijos y actividades. | Aumenta con salario base y bonos por precisión. Es necesario para costear mejoras reales durante los fines de semana. |
-| **Vínculos / Plenitud** *(propuesta adicional)* | 0 – 100 | Vida fuera del trabajo (relaciones, descanso genuino, aficiones). | Sube lentamente con eventos positivos y planes de fin de semana, pero se erosiona con la rutina laboral. Al caer, reduce la frecuencia de visitas aleatorias en la ventana. |
+| **Dinero** | Capital líquido para mejoras, mudanzas y la meta de huida. | Venta de botines, pago base del turno y propinas por buen servicio. | Gastos del apartamento, compras de preparación y requisitos del escape. |
+| **Reputación como Mesero** | Determina la calidad y el nivel de las ofertas entrantes. | Completar tareas de servicio con puntualidad y mantener un perfil confiable. | Abandonar tareas, brindar mal servicio o ser expulsado de un evento. |
+| **Sospecha** | Nivel de alerta de la empresa contratante sobre el protagonista. | Robos asociados a turnos donde trabajó, tareas abandonadas, diálogos comprometidos o exposición parcial. | Cubrir eventos completamente **en limpio** (sin robar) cumpliendo el trabajo de mesero. |
+| **Índice de Pillado / Descubierto** | Registro acumulado de veces que fue detectado infraganti. | Ser sorprendido por guardias, invitados, cámaras de seguridad o diálogos imprudentes. | Degrada las ofertas disponibles, expulsa al jugador del evento actual y acerca el despido. |
+| **Progreso de Huida** | Seguimiento de las condiciones para activar el cierre narrativo. | Acumular el dinero objetivo y avanzar con el contacto de documentos falsos. | Habilita la preparación del golpe final en la posesión presidencial y la salida del país. |
 
-### Regla de desgaste progresivo
-La intención del sistema no es permitir una partida "perfecta" donde todas las barras permanezcan llenas. El balance económico y la reducción gradual del máximo recuperable empujan de manera orgánica al jugador a sacrificar una estadística para sostener otra, haciendo visible que trabajar más para "vivir después" rara vez alcanza para recuperar lo perdido.
+### Mensajes de los jefes y eventos limpios
 
----
+Conforme aumenta la estadística de **Sospecha**, la empresa contratante comienza a notar irregularidades recurrentes en los eventos asignados al protagonista. Esto se comunica mediante mensajes directos de sus jefes en la fase de casa: primero observaciones sutiles sobre pérdidas inexplicables, luego advertencias explícitas de vigilancia y finalmente sospechas directas hacia su comportamiento.
 
-## 4. Dinámicas de Juego
+Para reducir el nivel de sospecha y conservar el acceso a contratos de alto valor, el jugador está obligado a alternar golpes con **eventos limpios**, cubriendo el turno únicamente como mesero normal, completando sus tareas sin sustraer objetos y cuidando sus conversaciones.
 
-### 4.1. Ciclo semanal
-Cada semana se compone de:
-1. **Días laborables (lunes a viernes)**: el jugador decide si trabaja el día completo o si lo omite en modo mínimo.
-2. **Eventos aleatorios**: breves interrupciones durante la jornada o al cierre del día.
-3. **Fin de semana (sábado y domingo)**: fase corta de elección entre oportunidades personales y obligaciones, generalmente con costo económico.
+### Detección, pérdida de ofertas y despido
 
-### 4.2. Trabajo diario: Clasificación de préstamos
-El jugador recibe correos con expedientes de personas que solicitan un préstamo. Cada expediente incluye una combinación de documentos manipulables:
-- **Cartas de solicitud**: explican el motivo del préstamo y los datos declarados.
-- **Identificaciones**: nombre, fotografía, número de documento y fecha de vigencia.
-- **Pasaportes**: requeridos en solicitudes internacionales, montos altos o verificación adicional de identidad.
-- **Certificados**: comprobantes de ingresos, constancias de domicilio, avales, antigüedad laboral o historial crediticio.
-
-El jugador contrasta los documentos entre sí y frente al **Manual de Políticas** vigente (que se actualiza y endurece en cada acto) para ejecutar una de **cuatro acciones**:
-
-| Acción | Cuándo corresponde | Consecuencia inmediata |
-| :--- | :--- | :--- |
-| **Aprobar** | Todos los datos coinciden y el solicitante cumple las políticas actuales. | Bono por precisión; posible alivio emocional en casos humanos legítimos. |
-| **Denegar** | Incumple criterios obligatorios, existen falsificaciones o inconsistencias graves. | Bono por cumplimiento; puede generar desgaste mental cuando el caso es duro pero reglamentario. |
-| **Escalar a un superior** | Casos ambiguos, montos fuera del límite autorizado, alertas de riesgo o clientes especiales. | Transfiere la responsabilidad fuera del rango del jugador; requiere detectar correctamente la excepción. |
-| **Devolver** | Falta algún documento, un certificado está vencido o existe un error formal subsanable. | Permite solicitar corrección al cliente sin cerrar el expediente definitivamente. |
-
-Los errores generan descuentos en el bono diario y comentarios breves de Tic Tac; los aciertos sostienen el ingreso y aceleran la sensación de dominio.
-
-### 4.3. Decisión de jornada: Trabajar o saltar el día
-Antes de abrir la bandeja de entrada de cada día laboral, el jugador cuenta con dos opciones:
-
-- **Trabajar día completo**
-  - Se juega la tanda completa de expedientes.
-  - Genera el salario íntegro más bonos por precisión y volumen.
-  - Reduce de forma notable la **Salud Física** y la **Salud Mental**, y desgasta lentamente **Vínculos / Plenitud**.
-- **Saltar día de trabajo (jornada mínima automática)**
-  - El día se resuelve de forma resumida sin jugar la clasificación completa.
-  - Protege considerablemente la **Salud Física** y la **Salud Mental**.
-  - Otorga un ingreso muy reducido (sin bonos y con riesgo de no cubrir gastos fijos o planes de fin de semana).
-
-Esta bifurcación mantiene la toma de decisiones simple y comprensible, pero refuerza el dilema cotidiano: la energía se protege perdiendo dinero, y el dinero se gana entregando el día.
-
-### 4.4. Eventos aleatorios
-Ocurren de manera breve entre tandas o al final de la jornada. Pueden ser:
-- Una visita rápida o un saludo de un amigo/vecino a través de la ventana.
-- Un correo personal mezclado entre los expedientes laborales.
-- Un detalle nostálgico (una canción lejana, lluvia tranquila, un café caliente, un recuerdo de infancia).
-- Un imprevisto menor (un gasto doméstico, un mal día, una dolencia pasajera).
-
-Los eventos positivos otorgan pequeños impulsos a **Salud Física**, **Salud Mental**, **Vínculos** o **Dinero**. Sin embargo, su probabilidad de aparición disminuye en cada acto y se reduce aún más cuando la estadística de **Vínculos / Plenitud** es baja.
-
-### 4.5. Fines de semana
-Al terminar la semana laboral aparece una pantalla breve sobre el escritorio/ventana con **2 o 3 oportunidades** (sin mapas explorables ni menús extensos). Ejemplos:
-- **Reunión con amigos o familia**: alto impulso en Vínculos y Salud Mental; costo moderado de Dinero.
-- **Consulta médica, gimnasio o actividad física**: mejora importante de Salud Física; costo de Dinero.
-- **Retomar un pasatiempo o escapada corta**: recupera Salud Mental y Plenitud; costo alto de Dinero.
-- **Descansar en casa**: recuperación leve y gratuita, insuficiente para revertir una semana muy dura.
-- **Turno extra / horas adicionales**: ingreso extra de Dinero a cambio de sacrificar salud y vínculos.
-
-La economía está calibrada para que las actividades que realmente nutren al protagonista casi siempre cuesten dinero, reforzando el círculo vicioso que justifica seguir trabajando.
+- **Detección en el evento:** si una cámara, un guardia, un invitado o un diálogo fallido deja al jugador expuesto, aumenta su estadística de **Pillado**, es expulsado del evento en curso y pierde las recompensas pendientes del turno.
+- **Impacto en las ofertas:** tras ser descubierto, deja de recibir ofertas entrantes de buena calidad y debe salir a buscar trabajos por su cuenta. Estos turnos manuales ofrecen peor remuneración y botines de mucho menor valor.
+- **Despido:** acumular incidentes o cruzar el umbral crítico deriva en el despido de la empresa. En términos jugables, el despido funciona como un reinicio práctico de la escalera de ofertas: el jugador conserva su entorno y el estado actual del apartamento, pero vuelve a comenzar desde los eventos más básicos para reconstruir su reputación.
 
 ---
 
-## 5. Guion y Estructura en 4 Actos (El Caos del Tiempo)
+## 5. Estructura de los 4 Niveles (Progresión en Bogotá)
 
-La historia avanza en cuatro actos asociados a las estaciones del año. La progresión visual, temporal y sonora deteriora gradualmente la calidez inicial hasta desembocar en el caos del tiempo.
+El alcance inicial contempla cuatro escenarios principales que escalan en tamaño, complejidad de servicio, presencia de seguridad y valor del botín.
 
-### Tabla de progresión por acto
+### Tabla comparativa de niveles
 
-| Acto | Estación | Duración aprox. | Duración del día | Paleta y atmósfera | Techo de salud | Visitas aleatorias | Reglas activas |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **I** | Primavera | ~25 min | Pausada / holgada | Cálida, luminosa, estilo *Stardew Valley* | 100% | Frecuentes | Aprobar, Denegar, Devolver |
-| **II** | Verano | ~30 min | Media, con metas claras | Vibrante pero más intensa y contrastada | 90% | Moderadas | Las 4 acciones (se enfatiza Escalar) |
-| **III** | Otoño | ~30 min | Corta, con saltos de calendario | Ocre apagado, sombras largas, fría | 75% | Escasas | Políticas estrictas, contradicciones y volumen alto |
-| **IV** | Invierno | ~15–20 min | Fugaz / acelerada | Gris azulado, nocturna, muy desaturada | 55% | Casi nulas | Rutina mínima hasta quedar sin expedientes |
+| Nivel | Evento | Escala y densidad | Seguridad y vigilancia | Exigencia de servicio | Valor del botín |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **1** | **Evento Familiar Sencillo** | Compacto; pocos invitados y ritmo pausado. | Mínima; sin cámaras o vigilancia casi nula. | Básica; pedidos simples y tolerancia moderada. | Bajo (objetos cotidianos). |
+| **2** | **Evento Empresarial** | Mediano; circulación constante entre zonas. | Cámaras fijas y guardias atentos a áreas clave. | Media; atención puntual a mesas y grupos ejecutivos. | Medio (artículos ejecutivos y personales). |
+| **3** | **Evento VIP — Estreno de Película** | Grande; alta densidad de asistentes y prensa. | Seguridad reforzada, cámaras móviles/cruzadas y zonas restringidas. | Alta; servicio rápido bajo mayor presión social. | Alto (piezas de lujo y exclusivos). |
+| **4** | **Posesión Presidencial (Golpe Final)** | Muy grande; múltiples salones y áreas protocolares. | Máxima vigilancia; escoltas, múltiples cámaras y tolerancia mínima. | Muy alta; estricto cumplimiento de protocolo. | Muy alto (objetos únicos y de altísimo valor). |
 
----
+### Fichas de nivel
 
-### Acto I — Primavera: Vida Tranquila (~25 min)
-- **Contexto narrativo**: Primeras semanas en el nuevo puesto. El escritorio huele a madera nueva, la ventana deja entrar sol de mañana y una pequeña planta recién colocada acompaña la jornada.
-- **Tic Tac**: Se presenta con calidez. Explica las herramientas básicas, celebra los primeros aciertos y anima al jugador a mantener un buen ritmo.
-- **Jugabilidad**: Expedientes sencillos (carta de solicitud + identificación + un certificado básico). Se introducen **Aprobar**, **Denegar** y **Devolver**. El ritmo permite leer cada historia con calma y disfrutar los fines de semana.
-- **Hito narrativo**: Al cerrar el acto, llega la primera carta personal de un amigo invitando a verse pronto. Tic Tac sugiere dejarla en la bandeja lateral *"para el fin de semana"* y continuar con el último expediente del día.
+#### Nivel 1 — Evento Familiar Sencillo
+- **Contexto:** reunión doméstica o celebración privada sencilla en Bogotá.
+- **Rol jugable:** sirve como introducción a todas las mecánicas centrales: movimiento libre, tareas básicas de mesero, observación de patrones de NPCs, uso de la mochila en un punto oculto, diálogos cotidianos y primeros robos con minijuegos simples.
+- **Pool aleatorio de botines (ejemplos):** relojes sencillos, anillos o cadenas pequeñas, dinero en efectivo, billeteras, perfumes o adornos menores de valor modesto.
 
-### Acto II — Verano: La Ilusión de Progreso (~30 min)
-- **Contexto narrativo**: El protagonista recibe un pequeño ascenso y un aumento de responsabilidades. Los ingresos mejoran, pero también aumentan los gastos fijos y la presión por rendir.
-- **Tic Tac**: Comienza a premiar la velocidad y los días trabajados sin interrupciones. Sus comentarios siguen siendo amables, pero normalizan posponer los descansos.
-- **Jugabilidad**: Se suman **pasaportes**, múltiples certificados y la acción **Escalar a un superior** para casos ambiguos o montos altos. Aparecen los primeros expedientes emocionalmente incómodos (personas conocidas o solicitudes urgentes que chocan con la letra fría del manual).
-- **Fines de semana**: Las oportunidades más valiosas se vuelven más caras; el jugador empieza a sentir la tentación de saltar salidas o hacer horas extra para "ahorrar un poco más".
-- **Hito narrativo**: Un evento de ventana muestra una despedida o un momento importante que ocurre afuera mientras la bandeja sigue acumulando correos.
+#### Nivel 2 — Evento Empresarial
+- **Contexto:** cóctel corporativo o cena de empresa en un salón de eventos.
+- **Rol jugable:** introduce el verdadero equilibrio entre sigilo y servicio. Aparecen las primeras cámaras de seguridad, personal de vigilancia y conversaciones más tensas con asistentes atentos al protocolo. Un descuido en las mesas dispara rápidamente la sospecha.
+- **Pool aleatorio de botines (ejemplos):** relojes ejecutivos, teléfonos o dispositivos portátiles, accesorios de marca, bolígrafos finos, sobres con efectivo o tarjetas de regalo.
 
-### Acto III — Otoño: La Aceleración (~30 min)
-- **Contexto narrativo**: Comienza de forma evidente el **caos del tiempo**. El calendario de la pared ya no avanza solo de día en día: tras cada cierre semanal empieza a saltar semanas enteras, luego meses y finalmente años.
-- **Tic Tac**: Se vuelve más breve y mecánico. Las pausas desaparecen y el sonido del segundero comienza a imponerse sobre la melodía.
-- **Jugabilidad**:
-  - Los días laborables tienen una duración mucho más corta y mayor carga burocrática.
-  - Los colores del escritorio y la ventana se vuelven opacos y fríos; la planta del alféizar se debilita.
-  - El límite máximo de Salud Física y Salud Mental desciende; incluso al descansar o saltar días, el protagonista ya no se recupera igual.
-  - Las visitas aleatorias se vuelven excepcionales. Los correos personales se reducen a avisos automáticos, recordatorios médicos o tarjetas antiguas sin responder.
-  - Las políticas de la empresa cambian con rapidez y se vuelven contradictorias o absurdamente frías.
-- **Hito narrativo**: El jugador nota que en la ventana ya no pasa nadie que reconozca. Las fotografías de la pared se ven gastadas.
+#### Nivel 3 — Evento VIP de Estreno de Película
+- **Contexto:** gala privada de estreno cinematográfico con invitados de alto perfil en Bogotá.
+- **Rol jugable:** escenario amplio y dinámico con múltiples puntos de interés, vigilancia coordinada y áreas de acceso limitado. Los minijuegos de robo frente a NPCs se vuelven considerablemente más exigentes. Es el tramo clave para acumular capital, mejorar el apartamento y acercarse al contacto de documentos falsos.
+- **Pool aleatorio de botines (ejemplos):** joyas de diseñador, relojes de gama alta, cámaras o accesorios exclusivos, bolsos de lujo, piezas de colección y dinero de alto monto.
 
-### Acto IV — Invierno: La Bandeja Vacía (~15–20 min)
-- **Contexto narrativo**: La habitación está en penumbra invernal. La paleta es casi monocromática, las sombras dominan el escritorio y los días se consumen en segundos. El jugador siente el peso acumulado de la salud frágil y el silencio exterior.
-- **Jugabilidad**: Llegan apenas unos pocos expedientes aislados. Las acciones siguen funcionando, pero se sienten mecánicas y lentas. Incluso saltar un día apenas alivia el cansancio.
-- **Clímax**: En una jornada aparentemente normal, la bandeja de entrada deja de recibir correos. No hay sonido de notificación. No hay penalización ni objetivo nuevo. Por primera vez en todo el juego, **Tic Tac se detiene**.
-- **Secuencia final**: El jugador puede hacer clic con total calma en los pocos objetos del escritorio envejecido: la planta seca, las fotos descoloridas, la bandeja lateral repleta de cartas y recuerdos marcados para "más adelante", y el resumen silencioso de su trayectoria (expedientes clasificados frente a días compartidos).
+#### Nivel 4 — Posesión Presidencial (Golpe Final)
+- **Contexto:** recepción oficial de gala tras la posesión presidencial en Bogotá.
+- **Rol jugable:** prueba definitiva de todas las habilidades adquiridas. Exige precisión tanto en el protocolo de servicio como en la lectura de patrullas, cámaras y ventanas de robo. Los diálogos equivocados o las demoras en las tareas acarrean penalizaciones severas.
+- **Pool aleatorio de botines (ejemplos):** joyería ceremonial y de gala, piezas históricas o de colección restringida, relojes de altísima gama, artículos diplomáticos exclusivos y fondos de alto valor.
+
+### Sistema de aleatorización de botines
+
+Para garantizar rejugabilidad en un catálogo inicial acotado a cuatro niveles:
+1. Cada nivel define un **pool curado de artículos** con rangos de valor y dificultad de minijuego asociados.
+2. En cada oferta nocturna, el sistema selecciona aleatoriamente qué artículos aparecerán esa noche y en qué puntos o portadores del mapa se ubicarán.
+3. La pantalla de preparación muestra una vista previa del mapa y de los posibles botines de ese turno para que el jugador decida si vale la pena arriesgarse, cómo planear sus rutas hacia la mochila o si le conviene realizar el evento en limpio.
 
 ---
 
-## 6. Finales Convergentes
+## 6. Apartamento Isométrico, Economía y Requisitos de Huida
 
-Aunque el jugador decide si trabaja días completos o los salta, cómo resuelve cada expediente y en qué invierte sus fines de semana, la estructura es lineal y **todos los finales convergen en el caos del tiempo**: días breves, colores opacos, salud mermada, menos visitas y el silencio final cuando Tic Tac se detiene.
+El apartamento 2D isométrico funciona como base operativa y espejo emocional del protagonista:
 
-No existe un final "ganador" que permita derrotar al tiempo; existen **tres matices de epílogo** que reflejan el saldo de las estadísticas al llegar al invierno:
+- **Personalización y mejoras:** el dinero obtenido al vender botines permite adquirir muebles, decoración y mejoras visuales o funcionales para el espacio.
+- **Cambio de vivienda:** al alcanzar determinados niveles económicos, el jugador puede mudarse a apartamentos cada vez más amplios y sofisticados en mejores zonas de Bogotá.
+- **Lectura visual de la soledad:** pese a la mejora constante del entorno físico, el apartamento permanece silencioso y sin visitas. Ningún vínculo real acompaña el ascenso económico.
 
-1. **El Archivo Dorado** *(Dinero alto, Vínculos y Salud bajos)*
-   - El escritorio está ordenado y los ahorros sobran, pero la habitación está completamente vacía. Los documentos de la bandeja lateral nunca llegaron a abrirse. El protagonista consiguió seguridad material cuando ya no tenía con quién ni con qué energía disfrutarla.
-2. **La Maquinaria Gastada** *(Salud Física y/o Mental colapsadas, Dinero justo)*
-   - El cuerpo y la mente cedieron sosteniendo una rutina que exigía siempre un poco más. La ventana muestra una ciudad ajena y los últimos meses transcurren entre pausas forzadas y correos fríos.
-3. **El Intento Tardío** *(Alta proporción de días saltados, Vínculos/Descanso relativamente cuidados)*
-   - El protagonista logra conservar pequeños recuerdos cálidos y un poco más de calma, pero la precariedad económica y la inercia del entorno tampoco frenan el paso de los años. Llega al final con menos arrepentimiento material, pero con la misma certeza de que el tiempo se escurrió demasiado rápido.
+### Condiciones para habilitar el final
 
-### Cierre común
-En los tres matices, la pantalla se funde suavemente hacia la ventana en silencio tras la última frase breve de Tic Tac. El mensaje queda contenido en la propia experiencia vivida por el jugador: el tiempo nunca vuelve atrás y era lo único verdaderamente valioso.
-
----
-
-## 7. Dirección Visual y Sonora (Base para Assets)
-
-### Evolución visual (Pixel Art 2D)
-- **Resolución y estilo**: Inspiración *Stardew Valley* con sprites legibles, bordes cálidos y texturas suaves de madera, papel y luz filtrada.
-- **Primavera**: Verdes suaves, madera cálida, luz dorada de mañana, cielo despejado y lluvia ocasional acogedora.
-- **Verano**: Tonos más saturados y cálidos, sombras más marcadas, sensación de actividad y urgencia.
-- **Otoño**: Ocres apagados, marrones secos, luz de atardecer tardío y menor contraste afectivo.
-- **Invierno**: Azules grisáceos, desaturación casi total, iluminación puntual de lámpara de escritorio y nieve o noche exterior.
-
-### Dirección sonora adaptativa
-- **Música por capas**: Un tema principal nostálgico y sencillo que va perdiendo instrumentos (calidez melódica, cuerdas/piano) a medida que avanzan los actos, hasta dejar casi únicamente el pulso rítmico del reloj.
-- **El sonido de Tic Tac**: Cálido y discreto al principio; nítido y apremiante en otoño; pesado y solitario en invierno; silencio absoluto en el cierre.
-- **SFX táctiles**: Arrastre y cruce de papel, apertura de correos, estampado de los cuatro sellos (Aprobar, Denegar, Escalar, Devolver), paso de páginas del manual, lluvia sobre el vidrio y pequeños avisos de ventana.
+Para cerrar el arco principal y escapar del país, el jugador debe cumplir tres requisitos concurrentes:
+1. Acumular el **capital objetivo** necesario para retirarse y sostener una nueva vida en el exterior.
+2. Conseguir y costear el **contacto de documentos falsos** para poder salir de Bogotá bajo otra identidad.
+3. Completar el golpe en la **Posesión Presidencial** y abandonar el evento con éxito.
 
 ---
 
-## 8. Notas de Alcance para Producción (Unity 2D)
+## 7. Arco Narrativo y Final
 
-Para sostener una duración de 90 a 120 minutos sin desbordar la producción individual:
+A lo largo de la partida, el jugador no solo escala en lujo y riesgo: también profundiza gradualmente en un estilo de vida definido por el secreto, el cálculo constante y la desconfianza. Sus únicas conversaciones frecuentes ocurren por interés —mensajes de advertencia de jefes, intercambios funcionales con compradores, contactos clandestinos o diálogos superficiales con desconocidos en los eventos—.
 
-- **Un único escenario principal**: Toda la partida ocurre en la vista Escritorio + Ventana. Los cambios de acto se construyen mediante capas intercambiables, tintes de iluminación y estados de props (planta, calendario, fotos, pila lateral).
-- **Arquitectura dirigida por datos (*Data-Driven*)**: Los expedientes, cartas, reglas de validación, eventos aleatorios, actividades de fin de semana y diálogos de Tic Tac se definen mediante `ScriptableObjects` o archivos JSON, permitiendo redactar y ajustar contenido sin modificar la lógica central.
-- **Reutilización inteligente de mecánicas**: Los cuatro actos comparten el mismo sistema de inspección y clasificación de documentos; la variedad nace de nuevas combinaciones de documentos, reglas evolutivas, dilemas narrativos y presión temporal.
-- **Estrategia por *Vertical Slice***: Antes de producir los cuatro actos completos, validar una semana completa jugable (días laborables con decisión de trabajar/saltar, los cuatro tipos de documento, las cuatro acciones, un evento aleatorio y un fin de semana) para asegurar el ritmo y la sensación táctil.
+Al reunir el dinero necesario, asegurar sus documentos falsos y completar el golpe de la posesión presidencial, el protagonista decide mudarse a otro país para retirarse con el capital acumulado. Desde una perspectiva estrictamente económica, logra su objetivo. Sin embargo, el desenlace se centra en el momento posterior a la huida: una vez a salvo y rodeado de lo que consiguió, comprende que no tiene familia ni amigos, que debe vivir escondido y que no construyó un futuro real con nadie.
+
+---
+
+## 8. Notas de Arquitectura y Alcance (Unity 6 — 2D URP)
+
+Para mantener el proyecto manejable, escalable y limpio durante el desarrollo en Unity 6:
+
+- **Arquitectura dirigida por datos (*Data-Driven*):** definir mediante `ScriptableObjects` o archivos JSON los cuatro niveles, los mapas de preparación, los pools aleatorios de botines, los diálogos de NPCs, las plantillas de mensajes de los jefes y el catálogo de personalización/mejoras del apartamento.
+- **Separación de responsabilidades:**
+  - *Dominio (lógica pura en C#):* economía, cálculo de sospecha, reputación, índice de pillado, generación y degradación de ofertas, condiciones de despido, aleatorización de botines y requisitos de huida.
+  - *Presentación:* escena de evento con cámara estilo *Party Hard*, IA de movimiento de NPCs/guardias/cámaras, sistema de minijuegos contrarreloj, UI de diálogos y escena independiente de apartamento en tilemap `Isometric Z As Y`.
+- **Estrategia de *Vertical Slice*:** construir y validar primero el ciclo completo entre el **Nivel 1 (Evento Familiar Sencillo)** y el **Apartamento Isométrico** (preparación con mapa y botines aleatorios, servicio básico, robo con mochila, venta, mensajes de sospecha y mejora simple de habitación) antes de escalar a los tres niveles restantes.

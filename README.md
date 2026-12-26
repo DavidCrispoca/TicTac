@@ -1,39 +1,66 @@
-# Tic Tac
+# El Servicio
 
-Juego narrativo 2D en pixel art desarrollado con **Unity 6 (`6000.3.27f1`, 2D URP)** e inspirado en *Papers, Please* y la estética cálida de *Stardew Valley*.
+Juego 2D de sigilo social, simulación de servicio y gestión ambientado en **Bogotá, Colombia**, desarrollado en **Unity 6 (`6000.3.27f1`, 2D URP)** con pixel art.
 
 ## Premisa
 
-El protagonista trabaja como clasificador de préstamos junto a **Tic Tac**, un reloj de escritorio que lo guía a lo largo de cuatro estaciones (**Primavera → Verano → Otoño → Invierno**). Cada día decide entre trabajar la jornada completa (más dinero y mayor desgaste) o saltarla (protege la salud con ingresos reducidos), administra cuatro estadísticas (**Salud Física**, **Salud Mental**, **Dinero** y **Vínculos**) y atraviesa el paso acelerado del tiempo hasta que la bandeja queda vacía y el reloj se detiene.
+El protagonista trabaja como mesero de catering en Bogotá y usa su uniforme como fachada para robar a los asistentes de cenas y eventos cada vez más exclusivos. Mientras cumple tareas reales de servicio para ganar reputación y acceder a mejores ofertas, debe evadir cámaras y guardias, resolver minijuegos contrarreloj cuando actúa frente a invitados, gestionar su capacidad de carga mediante una mochila en zonas ocultas y cubrir turnos completamente limpios cuando aumenta la sospecha de sus jefes.
+
+El objetivo final es reunir el capital necesario, conseguir el contacto de documentos falsos y completar el golpe de la **Posesión Presidencial** para huir del país, descubriendo el costo emocional de quedarse sin familia ni amigos y vivir escondido.
 
 Consulta el documento completo de diseño en [guion.md](guion.md).
 
+## Niveles iniciales (4 escenarios en Bogotá)
+
+1. **Evento Familiar Sencillo** — Barrio La Soledad, Teusaquillo.
+2. **Evento Empresarial** — Centro Financiero, Calle 72.
+3. **Estreno VIP de Película** — Zona T, Chapinero Alto.
+4. **Posesión Presidencial (Golpe Final)** — Centro Histórico, Palacio de Nariño.
+
+Cada noche las ofertas generan un subconjunto aleatorio de botines y ubicaciones por nivel.
+
+## Vistas y cámaras
+
+- **Fase Evento:** cámara ortográfica estilo *Party Hard* (visión amplia del salón centrada en el jugador).
+- **Fase Apartamento:** escena **2D Isométrico** (`Isometric Z As Y`) vista desde una esquina superior, con mejoras y mudanzas entre 4 viviendas en Bogotá.
+
 ## Estructura del proyecto
 
-- `Assets/_Project/Scripts/Domain/` — Lógica pura en C# sin dependencias de `UnityEngine` (progresión, estadísticas, evaluación de préstamos, instantáneas de guardado).
-- `Assets/_Project/Scripts/Data/` — `ScriptableObjects`, catálogo completo de 4 actos (`FullStoryCatalog`), catálogo del vertical slice y repositorio JSON de guardado (`JsonSaveRepository`).
-- `Assets/_Project/Scripts/Presentation/` — Interfaz construida con Unity UI Toolkit (menú principal, selector de capítulo, pausa, escritorio con documentos arrastrables, sellos, bandeja «MAÑANA», audio adaptativo y epílogos).
-- `Assets/_Project/Scripts/Editor/` — Importador automático para pixel art (`Point`, sin compresión), generador de escena y pipeline de build para Windows x64.
-- `Assets/_Project/Resources/` — Arte pixel art estacional y audio/SFX procedurales.
+- `Assets/_Project/Scripts/Domain/` — Lógica pura en C# sin dependencias de `UnityEngine` (`ElServicio.Domain`): modelos, aleatorización de botines, generación/degradación de ofertas, sesiones de evento, progresión, sospecha, despido y snapshots de guardado.
+- `Assets/_Project/Scripts/Data/` — Catálogo de Bogotá (`BogotaGameCatalog`), `ScriptableObjects` editables (`EventLevelSO`, `LootItemSO`, `ApartmentTierSO`) y persistencia JSON (`JsonFileSaveRepository`).
+- `Assets/_Project/Scripts/Presentation/` — Vistas, controladores con New Input System (`Keyboard.current`), cámara estilo *Party Hard*, vista isométrica del apartamento, sensores de cámaras/guardias, NPCs con diálogo, minijuegos contrarreloj y UI Toolkit.
+- `Assets/_Project/Scripts/Editor/` — Importador pixel art (`Point`, sin compresión), generador de assets/escenas (`ElServicioProjectBootstrap`) y pipeline de compilación Windows x64 (`ElServicioBuildPipeline`).
+- `Assets/_Project/Data/` — Assets de niveles y apartamentos generados por el editor.
+- `Assets/_Project/Scenes/` — Escenas `ApartmentHome.unity` y `EventLevel01_Family.unity`.
 - `Assets/_Project/Tests/EditMode/` — Pruebas unitarias NUnit.
 
 ## Cómo ejecutar
 
 1. Abre la carpeta raíz del proyecto con **Unity Hub** usando **Unity `6000.3.27f1`**.
-2. Espera a que Unity importe los paquetes y assets.
-3. Presiona **Play** directamente (el proyecto inicia la escena y el menú principal automáticamente).
-4. *(Opcional)* Para generar y guardar la escena editable en el editor, ejecuta **TicTac → Setup → Build Vertical Slice Scene**.
+2. Espera a que Unity importe los paquetes y compile los scripts.
+3. Abre `Assets/_Project/Scenes/ApartmentHome.unity` y presiona **Play** (también se autoinicializa si ejecutas otra escena).
+4. *(Opcional)* Desde el menú superior de Unity puedes regenerar los datos y escenas con:
+   - **El Servicio → Setup → Create Default Data Assets**
+   - **El Servicio → Setup → Build Vertical Slice Scenes**
+
+### Controles en el evento
+
+- **WASD / Flechas:** mover al mesero.
+- **E:** completar tarea, guardar botín en la mochila, hablar con NPC o salir del evento.
+- **F:** robar botín cercano (en sigilo o iniciando minijuego contrarreloj si un NPC está mirando).
 
 ## Cómo compilar (Windows x64)
 
 Desde el menú superior de Unity ejecuta:
 
-- **TicTac → Build → Build Windows x64**
+- **El Servicio → Build → Build Windows x64**
 
-El ejecutable se genera en `Builds/Windows/TicTac.exe`.
+El ejecutable se genera en `Builds/Windows/ElServicio.exe`.
 
-Para reiniciar los datos de guardado local, usa **TicTac → Setup → Reset Local Save Data**.
+Para borrar el guardado local (`el_servicio_save.json`), usa:
+
+- **El Servicio → Setup → Reset Local Save Data**
 
 ## Pruebas
 
-Las pruebas unitarias están ubicadas en `Assets/_Project/Tests/EditMode/` y se pueden ejecutar desde **Window → General → Test Runner (EditMode)** en Unity.
+Las pruebas unitarias están ubicadas en `Assets/_Project/Tests/EditMode/` y se ejecutan desde **Window → General → Test Runner (EditMode)** en Unity.
