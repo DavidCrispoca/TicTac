@@ -44,20 +44,39 @@ namespace ElServicio.Domain
             List<LootItemDefinition> poolCopy = new List<LootItemDefinition>(level.LootPool);
             Shuffle(poolCopy);
 
+            List<LootItemDefinition> selected = new List<LootItemDefinition>(count);
+            for (int i = 0; i < count; i++)
+            {
+                selected.Add(i < poolCopy.Count
+                    ? poolCopy[i]
+                    : level.LootPool[_random.Next(0, level.LootPool.Count)]);
+            }
+
+            // Place lower-value items earlier and higher-value items later in the night.
+            selected.Sort((a, b) => a.Value.CompareTo(b.Value));
+
             IReadOnlyList<string> zones = level.SpawnZones.Count > 0
                 ? level.SpawnZones
                 : new[] { "Salón principal" };
 
             List<SpawnedLootInstance> spawned = new List<SpawnedLootInstance>(count);
+            float scheduledSeconds = 0f;
+
             for (int i = 0; i < count; i++)
             {
-                LootItemDefinition definition = i < poolCopy.Count
-                    ? poolCopy[i]
-                    : level.LootPool[_random.Next(0, level.LootPool.Count)];
+                if (i == 0)
+                {
+                    scheduledSeconds = _random.Next(0, 9);
+                }
+                else
+                {
+                    scheduledSeconds += _random.Next(16, 27);
+                }
 
+                LootItemDefinition definition = selected[i];
                 string zone = zones[_random.Next(0, zones.Count)];
                 string instanceId = $"{offerPrefix}_loot_{i + 1}_{definition.Id}";
-                spawned.Add(new SpawnedLootInstance(instanceId, definition, zone));
+                spawned.Add(new SpawnedLootInstance(instanceId, definition, zone, scheduledSeconds));
             }
 
             return spawned;

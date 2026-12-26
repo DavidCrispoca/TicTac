@@ -38,20 +38,43 @@ namespace ElServicio.Domain
 
     public sealed class SpawnedLootInstance
     {
+        public const int StartHour = 20;
+        public const float GameMinutesPerRealSecond = 2f;
+
         public string InstanceId { get; }
         public LootItemDefinition Definition { get; }
         public string ZoneName { get; }
+        public float AppearAtSeconds { get; }
+        public string ScheduledTimeLabel => FormatNightClock(AppearAtSeconds);
         public bool IsCarried { get; internal set; }
         public bool IsStashedInBackpack { get; internal set; }
         public bool IsLost { get; internal set; }
 
         public bool IsAvailableToSteal => !IsCarried && !IsStashedInBackpack && !IsLost;
 
-        public SpawnedLootInstance(string instanceId, LootItemDefinition definition, string zoneName)
+        public bool IsAvailableAt(float elapsedSeconds)
+        {
+            return IsAvailableToSteal && elapsedSeconds >= AppearAtSeconds;
+        }
+
+        public SpawnedLootInstance(
+            string instanceId,
+            LootItemDefinition definition,
+            string zoneName,
+            float appearAtSeconds = 0f)
         {
             InstanceId = instanceId ?? throw new ArgumentNullException(nameof(instanceId));
             Definition = definition ?? throw new ArgumentNullException(nameof(definition));
             ZoneName = zoneName ?? "Salón principal";
+            AppearAtSeconds = Math.Max(0f, appearAtSeconds);
+        }
+
+        public static string FormatNightClock(float elapsedSeconds)
+        {
+            int totalMinutes = (int)Math.Floor(Math.Max(0f, elapsedSeconds) * GameMinutesPerRealSecond);
+            int hour = (StartHour + totalMinutes / 60) % 24;
+            int minute = totalMinutes % 60;
+            return $"{hour:00}:{minute:00}";
         }
     }
 }

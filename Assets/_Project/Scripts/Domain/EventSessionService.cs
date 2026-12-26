@@ -64,10 +64,42 @@ namespace ElServicio.Domain
         public int AbandonedTasks { get; private set; }
         public int SessionSuspicion => _sessionSuspicion;
         public int TipsEarned => _tipsEarned;
+        public float ElapsedSeconds { get; private set; }
+        public string FormattedClockTime => SpawnedLootInstance.FormatNightClock(ElapsedSeconds);
         public bool WasCaught { get; private set; }
         public bool IsExpelled { get; private set; }
         public DetectionSource? ExpulsionSource { get; private set; }
         public string ExpulsionReason { get; private set; } = string.Empty;
+
+        public void AdvanceTime(float deltaSeconds)
+        {
+            if (deltaSeconds > 0f && !IsExpelled)
+            {
+                ElapsedSeconds += deltaSeconds;
+            }
+        }
+
+        public IReadOnlyList<SpawnedLootInstance> GetNewlyAppearedLoot(float previousElapsedSeconds)
+        {
+            List<SpawnedLootInstance> appeared = null;
+            for (int i = 0; i < Offer.PlannedLoot.Count; i++)
+            {
+                SpawnedLootInstance item = Offer.PlannedLoot[i];
+                if (item.IsAvailableToSteal &&
+                    item.AppearAtSeconds > previousElapsedSeconds &&
+                    item.AppearAtSeconds <= ElapsedSeconds)
+                {
+                    if (appeared == null)
+                    {
+                        appeared = new List<SpawnedLootInstance>();
+                    }
+
+                    appeared.Add(item);
+                }
+            }
+
+            return appeared ?? (IReadOnlyList<SpawnedLootInstance>)Array.Empty<SpawnedLootInstance>();
+        }
 
         public bool CanCarryMore => _carriedLoot.Count < PocketCapacity;
         public int RemainingBackpackSpace => Math.Max(0, BackpackCapacity - _stashedLoot.Count);
@@ -101,6 +133,12 @@ namespace ElServicio.Domain
             if (target == null || !target.IsAvailableToSteal)
             {
                 feedback = "Este objeto ya no está disponible.";
+                return false;
+            }
+
+            if (ElapsedSeconds < target.AppearAtSeconds)
+            {
+                feedback = $"Este objeto aparecerá a las {target.ScheduledTimeLabel}.";
                 return false;
             }
 
