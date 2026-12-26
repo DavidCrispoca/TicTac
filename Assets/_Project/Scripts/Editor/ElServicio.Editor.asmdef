@@ -1,10 +1,10 @@
 {
-  "name": "TicTac.Editor",
-  "rootNamespace": "TicTac.Editor",
+  "name": "ElServicio.Editor",
+  "rootNamespace": "ElServicio.Editor",
   "references": [
-    "TicTac.Domain",
-    "TicTac.Data",
-    "TicTac.Presentation"
+    "ElServicio.Domain",
+    "ElServicio.Data",
+    "ElServicio.Presentation"
   ],
   "includePlatforms": [
     "Editor"

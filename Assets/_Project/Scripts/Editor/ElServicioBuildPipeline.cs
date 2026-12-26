@@ -1,22 +1,23 @@
 using System.IO;
-using TicTac.Data;
+using ElServicio.Data;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-namespace TicTac.Editor
+namespace ElServicio.Editor
 {
-    public static class TicTacBuildPipeline
+    public static class ElServicioBuildPipeline
     {
-        private const string VerticalSliceScenePath = "Assets/_Project/Scenes/VerticalSlice.unity";
-        private const string WindowsBuildPath = "Builds/Windows/TicTac.exe";
+        private const string HomeScenePath = "Assets/_Project/Scenes/ApartmentHome.unity";
+        private const string EventLevel01ScenePath = "Assets/_Project/Scenes/EventLevel01_Family.unity";
+        private const string WindowsBuildPath = "Builds/Windows/ElServicio.exe";
 
-        [MenuItem("TicTac/Build/Build Windows x64")]
+        [MenuItem("El Servicio/Build/Build Windows x64")]
         public static void BuildWindowsX64()
         {
-            if (!File.Exists(VerticalSliceScenePath))
+            if (!File.Exists(HomeScenePath) || !File.Exists(EventLevel01ScenePath))
             {
-                TicTacProjectBootstrap.BuildVerticalSliceScene();
+                ElServicioProjectBootstrap.BuildVerticalSliceScenes();
             }
 
             string directory = Path.GetDirectoryName(WindowsBuildPath);
@@ -27,7 +28,7 @@ namespace TicTac.Editor
 
             BuildPlayerOptions options = new BuildPlayerOptions
             {
-                scenes = new[] { VerticalSliceScenePath },
+                scenes = new[] { HomeScenePath, EventLevel01ScenePath },
                 locationPathName = WindowsBuildPath,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None
@@ -38,20 +39,20 @@ namespace TicTac.Editor
 
             if (summary.result == BuildResult.Succeeded)
             {
-                Debug.Log($"[TicTac] Windows x64 build succeeded: {WindowsBuildPath} ({summary.totalSize} bytes).");
+                Debug.Log($"[ElServicio] Windows x64 build succeeded: {WindowsBuildPath} ({summary.totalSize} bytes).");
             }
             else
             {
-                Debug.LogError($"[TicTac] Windows x64 build failed with result: {summary.result} ({summary.totalErrors} errors).");
+                Debug.LogError($"[ElServicio] Windows x64 build failed with result: {summary.result} ({summary.totalErrors} errors).");
             }
         }
 
-        [MenuItem("TicTac/Setup/Reset Local Save Data")]
+        [MenuItem("El Servicio/Setup/Reset Local Save Data")]
         public static void ResetLocalSaveData()
         {
             JsonFileSaveRepository repo = new JsonFileSaveRepository();
             repo.DeleteSave();
-            Debug.Log($"[TicTac] Cleared local save data at: {repo.FilePath}");
+            Debug.Log($"[ElServicio] Cleared local save data at: {repo.FilePath}");
         }
     }
 }

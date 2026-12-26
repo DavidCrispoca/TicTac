@@ -1,7 +1,7 @@
 using UnityEditor;
 using UnityEngine;
 
-namespace TicTac.Editor
+namespace ElServicio.Editor
 {
     public sealed class PixelArtImportSettings : AssetPostprocessor
     {
