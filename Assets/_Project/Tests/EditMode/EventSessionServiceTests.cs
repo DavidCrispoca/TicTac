@@ -109,5 +109,69 @@ namespace ElServicio.Tests.EditMode
             Assert.Greater(session.SessionSuspicion, 0);
             Assert.AreEqual(1, session.AbandonedTasks);
         }
+
+        [Test]
+        public void BuildOutcome_RecordsCompleteActivityLogConfiscatedLootAndHints()
+        {
+            JobOffer offer = CreateFamilyOffer();
+            EventSessionService session = new EventSessionService(offer, pocketCapacity: 2, backpackCapacity: 4);
+            session.AdvanceTime(200f);
+
+            // Service task
+            session.CompleteWaiterTask(offer.LevelDefinition.Tasks[0]);
+
+            // Stealth theft + stash in suitcase
+            Assert.IsTrue(session.TryStealLoot(offer.PlannedLoot[0].InstanceId, false, true, out _));
+            Assert.AreEqual(1, session.StashCarriedLootInBackpack(out _));
+
+            // Second stealth theft (stays in pockets, will be confiscated)
+            SpawnedLootInstance confiscatedTarget = offer.PlannedLoot[1];
+            Assert.IsTrue(session.TryStealLoot(confiscatedTarget.InstanceId, false, true, out _));
+
+            // Dialogue with intel hint
+            NpcDialogueOption hintOption = new NpcDialogueOption(
+                "opt_hint",
+                "Ask about coats",
+                "Down the corridor.",
+                suspicionDelta: 5,
+                givesIntelHint: true,
+                hintText: "Coats are near the back corridor.");
+            session.ApplyDialogueOption(hintOption);
+
+            // Failed minigame expels player and confiscates carried loot
+            Assert.IsFalse(session.TryStealLoot(offer.PlannedLoot[2].InstanceId, true, false, out _));
+
+            EventOutcome outcome = session.BuildOutcome();
+            Assert.IsFalse(string.IsNullOrWhiteSpace(outcome.FinalClockTime));
+            Assert.AreEqual(2, outcome.StolenCount);
+            Assert.AreEqual(1, outcome.ConfiscatedLoot.Count);
+            Assert.AreEqual(confiscatedTarget.Definition.Id, outcome.ConfiscatedLoot[0].Id);
+            Assert.AreEqual(1, outcome.CollectedHints.Count);
+            Assert.AreEqual("Coats are near the back corridor.", outcome.CollectedHints[0]);
+
+            bool hasService = false;
+            bool hasTheft = false;
+            bool hasStash = false;
+            bool hasDialogue = false;
+            bool hasAlert = false;
+
+            for (int i = 0; i < outcome.ActivityLog.Count; i++)
+            {
+                switch (outcome.ActivityLog[i].Category)
+                {
+                    case EventLogCategory.Service: hasService = true; break;
+                    case EventLogCategory.Theft: hasTheft = true; break;
+                    case EventLogCategory.Stash: hasStash = true; break;
+                    case EventLogCategory.Dialogue: hasDialogue = true; break;
+                    case EventLogCategory.Alert: hasAlert = true; break;
+                }
+            }
+
+            Assert.IsTrue(hasService);
+            Assert.IsTrue(hasTheft);
+            Assert.IsTrue(hasStash);
+            Assert.IsTrue(hasDialogue);
+            Assert.IsTrue(hasAlert);
+        }
     }
 }
