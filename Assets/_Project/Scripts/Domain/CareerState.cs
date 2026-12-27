@@ -21,6 +21,27 @@ namespace ElServicio.Domain
         public bool EndingReached { get; set; }
         public List<LootItemDefinition> StashedLootToSell { get; set; } = new List<LootItemDefinition>();
         public List<BossMessage> InboxMessages { get; set; } = new List<BossMessage>();
+        public List<string> SeenCutsceneIds { get; set; } = new List<string>();
+
+        public bool HasSeenCutscene(string cutsceneId)
+        {
+            if (string.IsNullOrWhiteSpace(cutsceneId))
+            {
+                return false;
+            }
+
+            return SeenCutsceneIds.Contains(cutsceneId);
+        }
+
+        public void MarkCutsceneSeen(string cutsceneId)
+        {
+            if (string.IsNullOrWhiteSpace(cutsceneId) || SeenCutsceneIds.Contains(cutsceneId))
+            {
+                return;
+            }
+
+            SeenCutsceneIds.Add(cutsceneId);
+        }
 
         public void SetReputation(int value)
         {

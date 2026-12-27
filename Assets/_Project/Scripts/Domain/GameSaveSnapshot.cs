@@ -35,6 +35,7 @@ namespace ElServicio.Domain
         public bool endingReached;
         public List<string> stashedLootIds = new List<string>();
         public List<BossMessageRecord> inboxMessages = new List<BossMessageRecord>();
+        public List<string> seenCutsceneIds = new List<string>();
 
         public static GameSaveSnapshot FromState(CareerState state)
         {
@@ -61,7 +62,8 @@ namespace ElServicio.Domain
                 presidentialHeistCompleted = state.PresidentialHeistCompleted,
                 endingReached = state.EndingReached,
                 stashedLootIds = new List<string>(),
-                inboxMessages = new List<BossMessageRecord>()
+                inboxMessages = new List<BossMessageRecord>(),
+                seenCutsceneIds = new List<string>(state.SeenCutsceneIds)
             };
 
             for (int i = 0; i < state.StashedLootToSell.Count; i++)
@@ -114,7 +116,8 @@ namespace ElServicio.Domain
                 PresidentialHeistCompleted = presidentialHeistCompleted,
                 EndingReached = endingReached,
                 StashedLootToSell = new List<LootItemDefinition>(),
-                InboxMessages = new List<BossMessage>()
+                InboxMessages = new List<BossMessage>(),
+                SeenCutsceneIds = seenCutsceneIds != null ? new List<string>(seenCutsceneIds) : new List<string>()
             };
 
             state.SetReputation(reputation);

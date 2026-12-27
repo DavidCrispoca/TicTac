@@ -3,6 +3,31 @@ using System.Collections.Generic;
 
 namespace ElServicio.Domain
 {
+    public enum EventLogCategory
+    {
+        Service,
+        Theft,
+        Stash,
+        Dialogue,
+        Alert
+    }
+
+    public sealed class EventLogEntry
+    {
+        public string ClockTime { get; }
+        public EventLogCategory Category { get; }
+        public string Title { get; }
+        public string Detail { get; }
+
+        public EventLogEntry(string clockTime, EventLogCategory category, string title, string detail)
+        {
+            ClockTime = clockTime ?? "20:00";
+            Category = category;
+            Title = title ?? string.Empty;
+            Detail = detail ?? string.Empty;
+        }
+    }
+
     public sealed class EventOutcome
     {
         public bool WasCleanShift { get; }
@@ -16,6 +41,11 @@ namespace ElServicio.Domain
         public int TipsEarned { get; }
         public int ReputationDelta { get; }
         public int SuspicionDelta { get; }
+        public string FinalClockTime { get; }
+        public int StolenCount { get; }
+        public IReadOnlyList<LootItemDefinition> ConfiscatedLoot { get; }
+        public IReadOnlyList<string> CollectedHints { get; }
+        public IReadOnlyList<EventLogEntry> ActivityLog { get; }
 
         public EventOutcome(
             bool wasCleanShift,
@@ -28,7 +58,12 @@ namespace ElServicio.Domain
             int earnedPay,
             int tipsEarned,
             int reputationDelta,
-            int suspicionDelta)
+            int suspicionDelta,
+            string finalClockTime = "20:00",
+            int stolenCount = 0,
+            IReadOnlyList<LootItemDefinition> confiscatedLoot = null,
+            IReadOnlyList<string> collectedHints = null,
+            IReadOnlyList<EventLogEntry> activityLog = null)
         {
             WasCleanShift = wasCleanShift;
             WasCaught = wasCaught;
@@ -41,6 +76,11 @@ namespace ElServicio.Domain
             TipsEarned = tipsEarned;
             ReputationDelta = reputationDelta;
             SuspicionDelta = suspicionDelta;
+            FinalClockTime = string.IsNullOrWhiteSpace(finalClockTime) ? "20:00" : finalClockTime;
+            StolenCount = stolenCount;
+            ConfiscatedLoot = confiscatedLoot ?? Array.Empty<LootItemDefinition>();
+            CollectedHints = collectedHints ?? Array.Empty<string>();
+            ActivityLog = activityLog ?? Array.Empty<EventLogEntry>();
         }
     }
 
@@ -48,7 +88,9 @@ namespace ElServicio.Domain
     {
         private readonly List<SpawnedLootInstance> _carriedLoot = new List<SpawnedLootInstance>();
         private readonly List<SpawnedLootInstance> _stashedLoot = new List<SpawnedLootInstance>();
+        private readonly List<LootItemDefinition> _confiscatedLoot = new List<LootItemDefinition>();
         private readonly List<string> _collectedHints = new List<string>();
+        private readonly List<EventLogEntry> _activityLog = new List<EventLogEntry>();
         private int _stolenCount;
         private int _sessionSuspicion;
         private int _tipsEarned;
@@ -164,6 +206,11 @@ namespace ElServicio.Domain
                 feedback = $"Robaste {target.Definition.DisplayName} en sigilo ({_carriedLoot.Count}/{PocketCapacity}).";
             }
 
+            RecordEvent(
+                EventLogCategory.Theft,
+                target.Definition.DisplayName,
+                $"{(inFrontOfNpc ? "Frente a invitado" : "En sigilo")} · ${target.Definition.Value:N0}");
+
             return true;
         }
 
@@ -192,6 +239,14 @@ namespace ElServicio.Domain
                 stashedNow++;
             }
 
+            if (stashedNow > 0)
+            {
+                RecordEvent(
+                    EventLogCategory.Stash,
+                    $"Guardado en {Offer.LevelDefinition.BackpackHideoutName}",
+                    $"{stashedNow} objeto(s)");
+            }
+
             if (_carriedLoot.Count > 0)
             {
                 feedback = $"Guardaste {stashedNow} objeto(s). Mochila llena ({_stashedLoot.Count}/{BackpackCapacity}).";
@@ -214,6 +269,10 @@ namespace ElServicio.Domain
             CompletedTasks++;
             _reputationDelta += task.ReputationReward;
             _tipsEarned += task.TipReward;
+            RecordEvent(
+                EventLogCategory.Service,
+                task.Description,
+                $"+${task.TipReward:N0} propina · Rep +{task.ReputationReward}");
         }
 
         public void AbandonWaiterTask(WaiterTaskDefinition task)
@@ -226,6 +285,10 @@ namespace ElServicio.Domain
             AbandonedTasks++;
             _reputationDelta -= Math.Max(4, task.ReputationReward);
             _sessionSuspicion += task.AbandonSuspicionPenalty;
+            RecordEvent(
+                EventLogCategory.Alert,
+                $"Tarea abandonada: {task.Description}",
+                $"Sospecha +{task.AbandonSuspicionPenalty}");
 
             if (_sessionSuspicion >= 100)
             {
@@ -249,6 +312,9 @@ namespace ElServicio.Domain
                     _collectedHints.Add(option.HintText);
                 }
             }
+
+            string detail = BuildDialogueDetail(option);
+            RecordEvent(EventLogCategory.Dialogue, option.PromptText, detail);
 
             if (option.SuspicionDelta >= 25 || _sessionSuspicion >= 100)
             {
@@ -276,6 +342,7 @@ namespace ElServicio.Domain
 
             for (int i = 0; i < _carriedLoot.Count; i++)
             {
+                _confiscatedLoot.Add(_carriedLoot[i].Definition);
                 _carriedLoot[i].IsCarried = false;
                 _carriedLoot[i].IsLost = true;
             }
@@ -283,6 +350,7 @@ namespace ElServicio.Domain
             _carriedLoot.Clear();
             _sessionSuspicion += 30;
             _reputationDelta -= 18;
+            RecordEvent(EventLogCategory.Alert, ExpulsionReason, "Expulsado del evento");
         }
 
         public EventOutcome BuildOutcome()
@@ -343,7 +411,33 @@ namespace ElServicio.Domain
                 earnedPay: earnedPay,
                 tipsEarned: earnedTips,
                 reputationDelta: finalReputationDelta,
-                suspicionDelta: finalSuspicionDelta);
+                suspicionDelta: finalSuspicionDelta,
+                finalClockTime: FormattedClockTime,
+                stolenCount: _stolenCount,
+                confiscatedLoot: _confiscatedLoot.ToArray(),
+                collectedHints: _collectedHints.ToArray(),
+                activityLog: _activityLog.ToArray());
+        }
+
+        private void RecordEvent(EventLogCategory category, string title, string detail)
+        {
+            _activityLog.Add(new EventLogEntry(FormattedClockTime, category, title, detail));
+        }
+
+        private static string BuildDialogueDetail(NpcDialogueOption option)
+        {
+            List<string> parts = new List<string>(2);
+            if (option.SuspicionDelta != 0)
+            {
+                parts.Add($"Sospecha {option.SuspicionDelta:+0;-0;0}");
+            }
+
+            if (option.GivesIntelHint)
+            {
+                parts.Add("Pista obtenida");
+            }
+
+            return parts.Count > 0 ? string.Join(" · ", parts) : "Sin impacto";
         }
 
         private SpawnedLootInstance FindLootInstance(string lootInstanceId)

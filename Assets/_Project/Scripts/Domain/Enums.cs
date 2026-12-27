@@ -14,7 +14,25 @@ namespace ElServicio.Domain
         EventPreparation,
         EventActive,
         EventSummary,
-        EndingEscaped
+        EndingEscaped,
+        StartMenu,
+        Cutscene
+    }
+
+    public enum CutsceneSpeakerRole
+    {
+        Protagonist,
+        AgencyMessage,
+        Doorman,
+        AnonymousContact,
+        HiddenPhone
+    }
+
+    public enum DisplayWindowMode
+    {
+        Fullscreen = 0,
+        Borderless = 1,
+        Windowed = 2
     }
 
     public enum OfferSource
