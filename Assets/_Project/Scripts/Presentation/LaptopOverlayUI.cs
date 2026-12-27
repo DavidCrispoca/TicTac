@@ -294,9 +294,9 @@ namespace ElServicio.Presentation
             if (offers.Count == 0)
             {
                 VisualElement emptyCard = MakeSectionCard(new Color(0.11f, 0.13f, 0.18f, 1f));
-                emptyCard.Add(MakeLabel("Sin invitaciones entrantes de la agencia.", 13, new Color(0.92f, 0.65f, 0.58f), true));
-                emptyCard.Add(MakeLabel("Puedes buscar turnos manualmente (menor paga y pocos botines) o ir a dormir en el camarote para recargar el portal.", 12, new Color(0.82f, 0.86f, 0.92f), false));
-                emptyCard.Add(MakeButton("Buscar trabajos manualmente", onSearchManualOffers, new Color(0.24f, 0.34f, 0.46f)));
+                emptyCard.Add(MakeLabel("Sin invitaciones.", 13, new Color(0.92f, 0.65f, 0.58f), true));
+                emptyCard.Add(MakeLabel("Busca turnos manuales o duerme para recargar.", 12, new Color(0.82f, 0.86f, 0.92f), false));
+                emptyCard.Add(MakeButton("Buscar turnos", onSearchManualOffers, new Color(0.24f, 0.34f, 0.46f)));
                 container.Add(emptyCard);
                 return;
             }
@@ -310,7 +310,7 @@ namespace ElServicio.Presentation
                 card.Add(MakeLabel($"{offer.LevelDefinition.Title}{source}{badge}", 14, new Color(0.95f, 0.96f, 0.99f), true));
                 card.Add(MakeLabel($"{offer.LevelDefinition.LocationInBogota}  |  Pago base: ${offer.EffectiveBasePay:N0}  |  Botines posibles: {offer.PlannedLoot.Count}", 12, new Color(0.75f, 0.82f, 0.90f), false));
                 card.Add(MakeLabel(offer.LevelDefinition.Description, 11, new Color(0.68f, 0.74f, 0.82f), false));
-                card.Add(MakeButton("Preparar golpe y ver mapa", () => onSelectOffer(offer), new Color(0.18f, 0.36f, 0.52f)));
+                card.Add(MakeButton("Preparar y ver mapa", () => onSelectOffer(offer), new Color(0.18f, 0.36f, 0.52f)));
                 container.Add(card);
             }
         }
@@ -326,21 +326,18 @@ namespace ElServicio.Presentation
             int totalPeople = floorplan.AmbientNpcCount + lvl.Dialogues.Count + lvl.GuardCount;
 
             VisualElement card = MakeSectionCard(new Color(0.09f, 0.12f, 0.18f, 1f));
-            card.Add(MakeLabel($"Preparación del golpe: {lvl.Title}", 16, new Color(0.56f, 0.86f, 0.98f), true));
-            card.Add(MakeLabel($"Ubicación: {lvl.LocationInBogota}", 12, new Color(0.84f, 0.89f, 0.94f), false));
-            card.Add(MakeLabel($"Escala: {floorplan.Rooms.Count} habitaciones  |  ~{totalPeople} personas  |  Dimensión: {floorplan.TotalWidth:0}×{floorplan.TotalHeight:0}", 12, new Color(0.76f, 0.88f, 0.98f), false));
-            card.Add(MakeLabel($"Mapa: {lvl.MapPreviewSummary}", 12, new Color(0.84f, 0.89f, 0.94f), false));
-            card.Add(MakeLabel($"Seguridad: {lvl.CameraCount} cámara(s), {lvl.GuardCount} guardia(s)  |  Maleta en bodega aparte: {lvl.BackpackHideoutName}", 12, new Color(0.96f, 0.78f, 0.52f), false));
-            card.Add(MakeLabel(offer.MapNotes, 11, new Color(0.72f, 0.78f, 0.86f), false));
+            card.Add(MakeLabel(lvl.Title, 16, new Color(0.56f, 0.86f, 0.98f), true));
+            card.Add(MakeLabel($"{lvl.LocationInBogota}  ·  {floorplan.Rooms.Count} salas  ·  ~{totalPeople} pers.", 12, new Color(0.76f, 0.88f, 0.98f), false));
+            card.Add(MakeLabel($"Cámaras: {lvl.CameraCount}  ·  Guardias: {lvl.GuardCount}  ·  Maleta: {lvl.BackpackHideoutName}", 12, new Color(0.96f, 0.78f, 0.52f), false));
 
             VisualElement lootBox = MakeSectionCard(new Color(0.07f, 0.09f, 0.14f, 1f));
-            lootBox.Add(MakeLabel("Posibles botines aleatorios y horarios de aparición (inicio 20:00)", 13, new Color(0.95f, 0.82f, 0.42f), true));
+            lootBox.Add(MakeLabel("Botines · desde 20:00", 13, new Color(0.95f, 0.82f, 0.42f), true));
             for (int i = 0; i < offer.PlannedLoot.Count; i++)
             {
                 SpawnedLootInstance loot = offer.PlannedLoot[i];
-                string gameType = loot.Definition.MinigameType == StealMinigameType.KeySequence ? "Teclas" : "Precisión mouse";
+                string gameType = loot.Definition.MinigameType == StealMinigameType.KeySequence ? "Teclas" : "Clic";
                 lootBox.Add(MakeLabel(
-                    $"• [{loot.ScheduledTimeLabel}] {loot.Definition.DisplayName} — ${loot.Definition.Value:N0}  |  Habitación: {loot.ZoneName}  |  {gameType} (Nv.{loot.Definition.MinigameDifficulty})",
+                    $"• [{loot.ScheduledTimeLabel}] {loot.Definition.DisplayName} (${loot.Definition.Value:N0}) · {loot.ZoneName} · {gameType} Nv.{loot.Definition.MinigameDifficulty}",
                     12,
                     new Color(0.88f, 0.90f, 0.94f),
                     false));
@@ -438,8 +435,8 @@ namespace ElServicio.Presentation
                 12, new Color(0.80f, 0.86f, 0.92f), false));
             container.Add(statsCard);
 
-            container.Add(MakeSectionTitle("Artículos de personaje (rotación nocturna)", new Color(0.56f, 0.86f, 0.98f)));
-            container.Add(MakeLabel("Ve a dormir en el camarote para recargar las ofertas de trabajo y renovar estos artículos.", 11, new Color(0.68f, 0.76f, 0.86f), false));
+            container.Add(MakeSectionTitle("Equipo rotativo", new Color(0.56f, 0.86f, 0.98f)));
+            container.Add(MakeLabel("Duerme en el camarote para renovar stock.", 11, new Color(0.68f, 0.76f, 0.86f), false));
 
             if (characterStock.Count == 0)
             {

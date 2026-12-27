@@ -25,6 +25,11 @@ namespace ElServicio.Presentation
             }
         }
 
+        public void SetSmoothSpeed(float speed)
+        {
+            smoothSpeed = Mathf.Clamp(speed, 4f, 12f);
+        }
+
         public void SetHomeMode(Vector3 focusPoint)
         {
             _eventMode = false;

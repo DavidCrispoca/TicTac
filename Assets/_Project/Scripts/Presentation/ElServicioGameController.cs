@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using ElServicio.Data;
 using ElServicio.Domain;
 using UnityEngine;
@@ -33,18 +32,28 @@ namespace ElServicio.Presentation
         private readonly OfferGenerationService _offerGenerator = new OfferGenerationService();
         private readonly ShopRotationService _shopRotation = new ShopRotationService();
         private readonly LaptopOverlayUI _laptopUI = new LaptopOverlayUI();
+        private readonly StartMenuUI _startMenuUI = new StartMenuUI();
+        private readonly StealMinigameUI _stealMinigameUI = new StealMinigameUI();
+        private readonly CinematicSummaryUI _cinematicSummaryUI = new CinematicSummaryUI();
+        private readonly CutsceneTriggerService _cutsceneTrigger = new CutsceneTriggerService();
+        private readonly CutsceneOverlayUI _cutsceneUI = new CutsceneOverlayUI();
+        private CutsceneAudioPlayer _cutsceneAudio;
+        private TicTacAudioController _ticTacAudio;
         private readonly List<LootWorldNode> _lootNodes = new List<LootWorldNode>();
         private readonly List<NpcAgentController> _npcAgents = new List<NpcAgentController>();
         private readonly List<ActiveTaskRuntime> _activeTasks = new List<ActiveTaskRuntime>();
 
-        private IGameSaveRepository _saveRepository;
+        private GameSaveSlotService _saveSlotService;
+        private IGameSettingsRepository _settingsRepository;
+        private GameSettingsData _settings;
         private CareerState _state;
-        private GamePhase _phase = GamePhase.HomeNight;
+        private GamePhase _phase = GamePhase.StartMenu;
         private IReadOnlyList<JobOffer> _availableOffers = new List<JobOffer>();
         private IReadOnlyList<ApartmentUpgradeDefinition> _nightlyCharacterStock = new List<ApartmentUpgradeDefinition>();
         private JobOffer _selectedOffer;
         private EventSessionService _activeSession;
         private EventOutcome _lastOutcome;
+        private EventSummaryContext _lastSummaryContext;
         private bool _isLaptopOpen;
         private string _homeStatusNotice = string.Empty;
 
@@ -65,18 +74,21 @@ namespace ElServicio.Presentation
         private LootWorldNode _pendingStealNode;
         private bool _minigameActive;
         private float _minigameTimer;
+        private float _minigameTotalDuration;
         private readonly List<Key> _requiredKeys = new List<Key>();
         private int _keyProgress;
         private int _precisionHitsRequired;
         private int _precisionHitsDone;
-        private Button _precisionButton;
 
         // UI Toolkit root & containers
         private VisualElement _root;
+        private VisualElement _gameplayHudRoot;
+        private VisualElement _startMenuHost;
         private VisualElement _panelContainer;
         private VisualElement _modalOverlayHost;
         private Label _hudTextLabel;
         private Label _promptLabel;
+        private Button _menuButton;
 
         public void InitializeDependencies(
             UIDocument document,
@@ -90,20 +102,77 @@ namespace ElServicio.Presentation
 
         private void Awake()
         {
-            _saveRepository = new JsonFileSaveRepository();
+            _saveSlotService = new GameSaveSlotService(new JsonFileSaveRepository());
+            _settingsRepository = new JsonFileSettingsRepository();
+            _settings = _settingsRepository.Load();
+            _cutsceneAudio = GetComponent<CutsceneAudioPlayer>();
+            if (_cutsceneAudio == null)
+            {
+                _cutsceneAudio = gameObject.AddComponent<CutsceneAudioPlayer>();
+            }
+
+            _ticTacAudio = GetComponent<TicTacAudioController>();
+            if (_ticTacAudio == null)
+            {
+                _ticTacAudio = gameObject.AddComponent<TicTacAudioController>();
+            }
             EnsureSceneReferences();
-            LoadOrCreateCareer();
+            GameSettingsApplier.Apply(_settings, cameraController);
         }
 
         private void Start()
         {
             BuildRootUI();
-            RefreshNightlyOffers();
-            EnterHomeNight();
+            EnterStartMenu();
+        }
+
+        private void OnDestroy()
+        {
+            _cutsceneAudio?.StopAll();
+            _ticTacAudio?.StopTicking();
+            _startMenuUI.ReleaseTextures();
+            _cinematicSummaryUI.ReleaseTextures();
+            _cutsceneUI.ReleaseTextures();
         }
 
         private void Update()
         {
+            if (_phase == GamePhase.Cutscene)
+            {
+                _cutsceneUI.Update(Time.deltaTime);
+                Keyboard csKb = Keyboard.current;
+                if (csKb != null)
+                {
+                    if (csKb.escapeKey.wasPressedThisFrame)
+                    {
+                        _cutsceneUI.HandleSkipInput();
+                    }
+                    else if (csKb.spaceKey.wasPressedThisFrame || csKb.enterKey.wasPressedThisFrame || csKb.numpadEnterKey.wasPressedThisFrame)
+                    {
+                        _cutsceneUI.HandleAdvanceInput();
+                    }
+                }
+
+                return;
+            }
+
+            if (_phase == GamePhase.StartMenu)
+            {
+                Keyboard menuKb = Keyboard.current;
+                if (menuKb != null && menuKb.escapeKey.wasPressedThisFrame)
+                {
+                    _startMenuUI.HandleCancelInput();
+                }
+
+                return;
+            }
+
+            if (_phase == GamePhase.EventSummary || _phase == GamePhase.EndingEscaped)
+            {
+                _cinematicSummaryUI.UpdateCreditsScroll(Time.deltaTime);
+                return;
+            }
+
             if (_phase == GamePhase.HomeNight || _phase == GamePhase.EventPreparation)
             {
                 UpdateHomeNightInput();
@@ -114,6 +183,8 @@ namespace ElServicio.Presentation
             {
                 return;
             }
+
+            UpdateEventTicTacTempo();
 
             if (_minigameActive)
             {
@@ -199,16 +270,36 @@ namespace ElServicio.Presentation
                 return;
             }
 
-            ApartmentInteractableType interactable = apartmentView.GetNearbyInteractable();
-            _promptLabel.text = interactable switch
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
             {
-                ApartmentInteractableType.Laptop => "[E] Abrir portátil (Trabajos · Hogar · Personaje · Mensajes)",
-                ApartmentInteractableType.BunkBed => "[E] Ir a dormir en el camarote (recarga ofertas y artículos de personaje)",
-                ApartmentInteractableType.Kitchen => "[E] Revisar la cocina integrada",
-                _ => string.IsNullOrEmpty(_homeStatusNotice)
-                    ? "WASD/Flechas: caminar por la habitación  |  Acércate al portátil o al camarote y pulsa [E]"
-                    : _homeStatusNotice
-            };
+                SaveCareer();
+                EnterStartMenu();
+                return;
+            }
+
+            ApartmentInteractableType interactable = apartmentView.GetNearbyInteractable();
+            switch (interactable)
+            {
+                case ApartmentInteractableType.Laptop:
+                    SetPromptText("[E] Portátil", false);
+                    break;
+                case ApartmentInteractableType.BunkBed:
+                    SetPromptText("[E] Dormir (nueva noche)", false);
+                    break;
+                case ApartmentInteractableType.Kitchen:
+                    SetPromptText("[E] Cocina", false);
+                    break;
+                default:
+                    if (!string.IsNullOrEmpty(_homeStatusNotice))
+                    {
+                        SetPromptText(_homeStatusNotice, false);
+                    }
+                    else
+                    {
+                        SetPromptText("WASD mover  ·  [E] interactuar", true);
+                    }
+                    break;
+            }
 
             if (kb != null && kb.eKey.wasPressedThisFrame)
             {
@@ -221,7 +312,7 @@ namespace ElServicio.Presentation
                         HandleSleepAction();
                         break;
                     case ApartmentInteractableType.Kitchen:
-                        _homeStatusNotice = "Cafetera lista y nevera casi vacía. Hora de revisar el portátil o descansar.";
+                        _homeStatusNotice = "Cafetera lista y nevera casi vacía.";
                         break;
                 }
             }
@@ -268,22 +359,136 @@ namespace ElServicio.Presentation
             }
         }
 
-        private void LoadOrCreateCareer()
+        private void SaveCareer()
         {
-            GameSaveSnapshot saved = _saveRepository.Load();
-            if (saved != null)
+            if (_state != null)
             {
-                _state = saved.ToState(BogotaGameCatalog.FindLootById);
-            }
-            else
-            {
-                _state = CareerState.CreateNew();
+                _saveSlotService.SaveCurrentGame(_state);
             }
         }
 
-        private void SaveCareer()
+        private void EnterStartMenu()
         {
-            _saveRepository.Save(GameSaveSnapshot.FromState(_state));
+            _cutsceneAudio?.StopAll();
+            _ticTacAudio?.StopTicking();
+            CleanupEventWorld();
+            _phase = GamePhase.StartMenu;
+            _isLaptopOpen = false;
+            _openDialogue = null;
+            _minigameActive = false;
+            _homeStatusNotice = string.Empty;
+
+            ClearModalOverlay();
+            _panelContainer?.Clear();
+
+            if (apartmentView != null)
+            {
+                apartmentView.SetMovementEnabled(false);
+                apartmentView.SetVisible(false);
+            }
+
+            if (_gameplayHudRoot != null)
+            {
+                _gameplayHudRoot.style.display = DisplayStyle.None;
+            }
+
+            if (_startMenuHost != null)
+            {
+                _startMenuHost.Clear();
+                _startMenuHost.style.display = DisplayStyle.Flex;
+                _startMenuHost.pickingMode = PickingMode.Position;
+
+                VisualElement menu = _startMenuUI.Build(
+                    _saveSlotService.PeekSummary(),
+                    _settings,
+                    OnStartNewGameFromMenu,
+                    OnLoadGameFromMenu,
+                    OnSettingsChanged,
+                    OnSaveSettings);
+                _startMenuHost.Add(menu);
+            }
+        }
+
+        private void OnStartNewGameFromMenu()
+        {
+            _state = _saveSlotService.StartNewGame();
+            HideStartMenu();
+            RefreshNightlyOffers();
+            EnterHomeNight();
+        }
+
+        private void OnLoadGameFromMenu()
+        {
+            CareerState loaded = _saveSlotService.LoadSavedGame();
+            if (loaded == null)
+            {
+                return;
+            }
+
+            _state = loaded;
+            HideStartMenu();
+            RefreshNightlyOffers();
+            EnterHomeNight();
+        }
+
+        private void HideStartMenu()
+        {
+            if (_startMenuHost != null)
+            {
+                _startMenuHost.Clear();
+                _startMenuHost.style.display = DisplayStyle.None;
+                _startMenuHost.pickingMode = PickingMode.Ignore;
+            }
+
+            if (_gameplayHudRoot != null)
+            {
+                _gameplayHudRoot.style.display = DisplayStyle.Flex;
+            }
+        }
+
+        private void OnSettingsChanged(GameSettingsData updated)
+        {
+            if (updated == null)
+            {
+                return;
+            }
+
+            _settings = updated.Clone();
+            GameSettingsApplier.Apply(_settings, cameraController);
+            _cutsceneAudio?.UpdateVolumes(_settings);
+            _ticTacAudio?.UpdateVolumes(_settings);
+        }
+
+        private void OnSaveSettings(GameSettingsData updated)
+        {
+            if (updated == null)
+            {
+                return;
+            }
+
+            _settings = updated.Clone();
+            _settings.Sanitize();
+            _settingsRepository.Save(_settings);
+            GameSettingsApplier.Apply(_settings, cameraController);
+            _cutsceneAudio?.UpdateVolumes(_settings);
+            _ticTacAudio?.UpdateVolumes(_settings);
+        }
+
+        private void SetPromptText(string text, bool isHintOnly)
+        {
+            if (_promptLabel == null)
+            {
+                return;
+            }
+
+            if (isHintOnly && _settings != null && !_settings.showControlHints)
+            {
+                _promptLabel.style.display = DisplayStyle.None;
+                return;
+            }
+
+            _promptLabel.style.display = DisplayStyle.Flex;
+            _promptLabel.text = text;
         }
 
         private void RefreshNightlyOffers()
@@ -305,10 +510,10 @@ namespace ElServicio.Presentation
             _root.style.width = Length.Percent(100);
             _root.style.height = Length.Percent(100);
             _root.style.flexGrow = 1f;
-            _root.style.paddingLeft = 18f;
-            _root.style.paddingRight = 18f;
-            _root.style.paddingTop = 14f;
-            _root.style.paddingBottom = 14f;
+            _root.style.paddingLeft = 0f;
+            _root.style.paddingRight = 0f;
+            _root.style.paddingTop = 0f;
+            _root.style.paddingBottom = 0f;
 
             Font fallbackFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             if (fallbackFont != null)
@@ -316,7 +521,22 @@ namespace ElServicio.Presentation
                 _root.style.unityFont = fallbackFont;
             }
 
+            _gameplayHudRoot = new VisualElement();
+            _gameplayHudRoot.style.flexGrow = 1f;
+            _gameplayHudRoot.style.width = Length.Percent(100);
+            _gameplayHudRoot.style.height = Length.Percent(100);
+            _gameplayHudRoot.style.paddingLeft = 18f;
+            _gameplayHudRoot.style.paddingRight = 18f;
+            _gameplayHudRoot.style.paddingTop = 14f;
+            _gameplayHudRoot.style.paddingBottom = 14f;
+            _root.Add(_gameplayHudRoot);
+
+            VisualElement topHudRow = new VisualElement();
+            topHudRow.style.flexDirection = FlexDirection.Row;
+            topHudRow.style.alignItems = Align.Stretch;
+
             _hudTextLabel = new Label();
+            _hudTextLabel.style.flexGrow = 1f;
             _hudTextLabel.style.color = new Color(0.95f, 0.94f, 0.90f);
             _hudTextLabel.style.backgroundColor = new Color(0.08f, 0.09f, 0.12f, 0.86f);
             _hudTextLabel.style.paddingLeft = 12f;
@@ -328,12 +548,26 @@ namespace ElServicio.Presentation
             _hudTextLabel.style.borderTopLeftRadius = 6f;
             _hudTextLabel.style.borderTopRightRadius = 6f;
             _hudTextLabel.style.fontSize = 13;
-            _root.Add(_hudTextLabel);
+            topHudRow.Add(_hudTextLabel);
+
+            _menuButton = CreateButton("Menú", () =>
+            {
+                SaveCareer();
+                EnterStartMenu();
+            }, new Color(0.16f, 0.19f, 0.26f, 0.92f));
+            _menuButton.style.marginTop = 0f;
+            _menuButton.style.marginLeft = 8f;
+            _menuButton.style.paddingLeft = 14f;
+            _menuButton.style.paddingRight = 14f;
+            _menuButton.style.display = DisplayStyle.None;
+            topHudRow.Add(_menuButton);
+
+            _gameplayHudRoot.Add(topHudRow);
 
             _panelContainer = new VisualElement();
             _panelContainer.style.marginTop = 10f;
             _panelContainer.style.flexGrow = 1f;
-            _root.Add(_panelContainer);
+            _gameplayHudRoot.Add(_panelContainer);
 
             _promptLabel = new Label();
             _promptLabel.style.color = new Color(0.98f, 0.86f, 0.45f);
@@ -344,7 +578,7 @@ namespace ElServicio.Presentation
             _promptLabel.style.paddingBottom = 6f;
             _promptLabel.style.marginTop = 8f;
             _promptLabel.style.fontSize = 13;
-            _root.Add(_promptLabel);
+            _gameplayHudRoot.Add(_promptLabel);
 
             _modalOverlayHost = new VisualElement();
             _modalOverlayHost.style.position = Position.Absolute;
@@ -354,6 +588,16 @@ namespace ElServicio.Presentation
             _modalOverlayHost.style.bottom = 0;
             _modalOverlayHost.pickingMode = PickingMode.Ignore;
             _root.Add(_modalOverlayHost);
+
+            _startMenuHost = new VisualElement();
+            _startMenuHost.style.position = Position.Absolute;
+            _startMenuHost.style.left = 0;
+            _startMenuHost.style.right = 0;
+            _startMenuHost.style.top = 0;
+            _startMenuHost.style.bottom = 0;
+            _startMenuHost.style.display = DisplayStyle.None;
+            _startMenuHost.pickingMode = PickingMode.Ignore;
+            _root.Add(_startMenuHost);
         }
 
         private void EnterHomeNight()
@@ -363,6 +607,16 @@ namespace ElServicio.Presentation
             _isLaptopOpen = false;
             _openDialogue = null;
             _minigameActive = false;
+
+            if (_gameplayHudRoot != null)
+            {
+                _gameplayHudRoot.style.display = DisplayStyle.Flex;
+            }
+
+            if (_menuButton != null)
+            {
+                _menuButton.style.display = DisplayStyle.Flex;
+            }
 
             if (apartmentView != null)
             {
@@ -421,8 +675,10 @@ namespace ElServicio.Presentation
                     {
                         if (_progression.TryPurchaseFakeDocuments(_state))
                         {
+                            _isLaptopOpen = false;
+                            _laptopUI.ClearPreparation();
                             SaveCareer();
-                            RenderHomeUI();
+                            TryPlayCutsceneThen(null, false, 0, EnterHomeNight);
                         }
                     },
                     () =>
@@ -460,13 +716,18 @@ namespace ElServicio.Presentation
                     });
                 _modalOverlayHost.Add(overlay);
                 _modalOverlayHost.pickingMode = PickingMode.Position;
-                _promptLabel.text = "Portátil BogotáOS abierto  |  Pulsa [Esc] o 'Cerrar' para volver a caminar por la habitación.";
+                SetPromptText("[Esc] Cerrar portátil", true);
             }
             else if (string.IsNullOrEmpty(_homeStatusNotice))
             {
-                _promptLabel.text = _state.IsFiredFromAgency
-                    ? "Despedido de la agencia. Acércate al portátil [E] para buscar turnos manuales."
-                    : "WASD/Flechas: caminar por la habitación  |  Acércate al portátil o al camarote y pulsa [E]";
+                if (_state.IsFiredFromAgency)
+                {
+                    SetPromptText("Despedido  ·  [E] Portátil para turnos manuales", false);
+                }
+                else
+                {
+                    SetPromptText("WASD mover  ·  [E] interactuar", true);
+                }
             }
         }
 
@@ -516,7 +777,12 @@ namespace ElServicio.Presentation
             _phase = GamePhase.EventActive;
             _openDialogue = null;
             _minigameActive = false;
-            _eventBanner = $"Evento iniciado: {offer.LevelDefinition.Title}. Cumple tus tareas y vigila la seguridad.";
+            _eventBanner = $"{offer.LevelDefinition.Title}";
+
+            if (_menuButton != null)
+            {
+                _menuButton.style.display = DisplayStyle.None;
+            }
 
             if (apartmentView != null)
             {
@@ -527,6 +793,36 @@ namespace ElServicio.Presentation
             BuildEventWorld(offer);
             _panelContainer.Clear();
             RefreshEventHud();
+
+            float initialBpm = TicTacTempoCalculator.CalculateEventBpm(offer.LevelDefinition.Tier, 0f, 0, 0, false, false);
+            _ticTacAudio?.StartTicking(initialBpm, _settings, gainScale: 0.95f);
+        }
+
+        private void UpdateEventTicTacTempo()
+        {
+            if (_ticTacAudio == null || _selectedOffer == null || _activeSession == null)
+            {
+                return;
+            }
+
+            bool hasUrgentTask = false;
+            for (int i = 0; i < _activeTasks.Count; i++)
+            {
+                if (_activeTasks[i].RemainingSeconds <= 10f)
+                {
+                    hasUrgentTask = true;
+                    break;
+                }
+            }
+
+            float targetBpm = TicTacTempoCalculator.CalculateEventBpm(
+                _selectedOffer.LevelDefinition.Tier,
+                _activeSession.ElapsedSeconds,
+                _activeSession.CarriedLoot.Count,
+                _activeSession.SessionSuspicion,
+                _minigameActive,
+                hasUrgentTask);
+            _ticTacAudio.SetTargetBpm(targetBpm);
         }
 
         private void BuildEventWorld(JobOffer offer)
@@ -777,7 +1073,8 @@ namespace ElServicio.Presentation
         private void UpdateEventPromptsAndInput()
         {
             Vector3 playerPos = _playerController.transform.position;
-            string contextPrompt = "WASD/Flechas mover | E: tarea / mochila / hablar / salir | F: robar";
+            string contextPrompt = "WASD mover  ·  [E] acción  ·  [F] robar";
+            bool isHintOnly = true;
 
             LootWorldNode nearLoot = FindNearestLoot(playerPos, 1.35f);
             ActiveTaskRuntime nearTask = FindNearestTask(playerPos, 1.5f);
@@ -789,27 +1086,32 @@ namespace ElServicio.Presentation
             {
                 bool watched = IsWatchedByAnyNpc(nearLoot.GameObject.transform.position);
                 contextPrompt = watched
-                    ? $"[F] Robar {nearLoot.Instance.Definition.DisplayName} (NPC mirando: minijuego contrarreloj)"
-                    : $"[F] Robar {nearLoot.Instance.Definition.DisplayName} en sigilo";
+                    ? $"[F] Robar {nearLoot.Instance.Definition.DisplayName} (Visto)"
+                    : $"[F] Robar {nearLoot.Instance.Definition.DisplayName}";
+                isHintOnly = false;
             }
             else if (nearTask != null)
             {
-                contextPrompt = $"[E] Completar tarea: {nearTask.Definition.Description} ({nearTask.RemainingSeconds:0}s)";
+                contextPrompt = $"[E] {nearTask.Definition.Description} ({nearTask.RemainingSeconds:0}s)";
+                isHintOnly = false;
             }
             else if (nearBackpack)
             {
-                contextPrompt = $"[E] Guardar botín en mochila ({_selectedOffer.LevelDefinition.BackpackHideoutName})";
+                contextPrompt = $"[E] Guardar en maleta";
+                isHintOnly = false;
             }
             else if (nearNpc != null)
             {
-                contextPrompt = $"[E] Hablar con {nearNpc.Dialogue.DisplayName} ({nearNpc.Dialogue.Role})";
+                contextPrompt = $"[E] {nearNpc.Dialogue.DisplayName}";
+                isHintOnly = false;
             }
             else if (nearExit)
             {
-                contextPrompt = "[E] Terminar turno y salir del evento";
+                contextPrompt = "[E] Salir del evento";
+                isHintOnly = false;
             }
 
-            _promptLabel.text = contextPrompt;
+            SetPromptText(contextPrompt, isHintOnly);
 
             Keyboard kb = Keyboard.current;
             if (kb == null)
@@ -873,11 +1175,12 @@ namespace ElServicio.Presentation
             _minigameActive = true;
             _playerController.SetMovementLocked(true);
             int diff = node.Instance.Definition.MinigameDifficulty;
-            _minigameTimer = Mathf.Max(2.8f, 6.2f - diff * 0.65f);
+            float baseTime = Mathf.Max(2.8f, 6.2f - diff * 0.65f);
+            _minigameTotalDuration = baseTime * _settings.GetMinigameTimeMultiplier();
+            _minigameTimer = _minigameTotalDuration;
 
             _panelContainer.Clear();
-            VisualElement card = CreateCard(new Color(0.14f, 0.08f, 0.10f, 0.94f));
-            card.style.maxWidth = 420f;
+            VisualElement card;
 
             if (node.Instance.Definition.MinigameType == StealMinigameType.KeySequence)
             {
@@ -890,19 +1193,16 @@ namespace ElServicio.Presentation
                     _requiredKeys.Add(choices[Random.Range(0, choices.Length)]);
                 }
 
-                card.Add(CreateHeading("Robo frente a NPC — Secuencia de teclas"));
-                card.Add(CreateBody($"Presiona en orden antes de que se acabe el tiempo: {FormatKeySequence()}"));
+                card = _stealMinigameUI.BuildKeySequenceCard(_requiredKeys);
             }
             else
             {
                 _precisionHitsRequired = Mathf.Clamp(1 + diff, 2, 5);
                 _precisionHitsDone = 0;
-                card.Add(CreateHeading("Robo frente a NPC — Precisión con el mouse"));
-                card.Add(CreateBody($"Haz clic {_precisionHitsRequired} veces en el objetivo antes de que expire el tiempo."));
-                _precisionButton = CreateButton($"¡Tomar {node.Instance.Definition.DisplayName}! ({_precisionHitsDone}/{_precisionHitsRequired})", OnPrecisionTargetClicked, new Color(0.75f, 0.50f, 0.18f));
-                card.Add(_precisionButton);
+                card = _stealMinigameUI.BuildMousePrecisionCard(_precisionHitsRequired, OnPrecisionTargetClicked);
             }
 
+            _stealMinigameUI.UpdateTimer(_minigameTimer, _minigameTotalDuration);
             _panelContainer.Add(card);
         }
 
@@ -914,10 +1214,7 @@ namespace ElServicio.Presentation
             }
 
             _precisionHitsDone++;
-            if (_precisionButton != null && _pendingStealNode != null)
-            {
-                _precisionButton.text = $"¡Tomar {_pendingStealNode.Instance.Definition.DisplayName}! ({_precisionHitsDone}/{_precisionHitsRequired})";
-            }
+            _stealMinigameUI.UpdatePrecisionProgress(_precisionHitsDone, _precisionHitsRequired);
 
             if (_precisionHitsDone >= _precisionHitsRequired)
             {
@@ -928,10 +1225,12 @@ namespace ElServicio.Presentation
         private void UpdateActiveMinigame()
         {
             _minigameTimer -= Time.deltaTime;
+            _stealMinigameUI.UpdateTimer(_minigameTimer, _minigameTotalDuration);
+
             string progressInfo = _pendingStealNode != null && _pendingStealNode.Instance.Definition.MinigameType == StealMinigameType.KeySequence
-                ? $" | Teclas: {_keyProgress}/{_requiredKeys.Count}"
-                : $" | Clics: {_precisionHitsDone}/{_precisionHitsRequired}";
-            _promptLabel.text = $"Minijuego activo — Tiempo restante: {Mathf.Max(0f, _minigameTimer):0.0}s{progressInfo}";
+                ? $"{_keyProgress}/{_requiredKeys.Count}"
+                : $"{_precisionHitsDone}/{_precisionHitsRequired}";
+            SetPromptText($"{Mathf.Max(0f, _minigameTimer):0.0}s  ·  {progressInfo}", false);
 
             if (_minigameTimer <= 0f)
             {
@@ -951,6 +1250,7 @@ namespace ElServicio.Presentation
                 if (kb[expected].wasPressedThisFrame)
                 {
                     _keyProgress++;
+                    _stealMinigameUI.UpdateKeyProgress(_keyProgress);
                     if (_keyProgress >= _requiredKeys.Count)
                     {
                         CompleteMinigame(true);
@@ -996,16 +1296,48 @@ namespace ElServicio.Presentation
         private void RenderDialoguePanel()
         {
             _panelContainer.Clear();
-            VisualElement card = CreateCard(new Color(0.08f, 0.10f, 0.15f, 0.94f));
-            card.style.maxWidth = 480f;
-            card.Add(CreateHeading($"{_openDialogue.DisplayName} — {_openDialogue.Role}"));
-            card.Add(CreateBody(_dialogueResponseText));
+            VisualElement card = CreateCard(new Color(0.06f, 0.08f, 0.13f, 0.96f));
+            card.style.alignSelf = Align.Center;
+            card.style.marginTop = 28f;
+            card.style.width = Length.Percent(90);
+            card.style.maxWidth = 520f;
+            card.style.paddingLeft = 22f;
+            card.style.paddingRight = 22f;
+            card.style.paddingTop = 18f;
+            card.style.paddingBottom = 18f;
+            card.style.borderTopWidth = 2f;
+            card.style.borderBottomWidth = 1f;
+            card.style.borderLeftWidth = 1f;
+            card.style.borderRightWidth = 1f;
+            card.style.borderTopColor = new Color(0.91f, 0.72f, 0.29f, 0.65f);
+            card.style.borderBottomColor = new Color(0.45f, 0.50f, 0.62f, 0.30f);
+            card.style.borderLeftColor = new Color(0.45f, 0.50f, 0.62f, 0.30f);
+            card.style.borderRightColor = new Color(0.45f, 0.50f, 0.62f, 0.30f);
+
+            Label roleTag = new Label(_openDialogue.Role.ToUpperInvariant());
+            roleTag.style.fontSize = 10;
+            roleTag.style.unityFontStyleAndWeight = FontStyle.Bold;
+            roleTag.style.color = new Color(0.91f, 0.72f, 0.29f, 1f);
+            roleTag.style.letterSpacing = 2f;
+            roleTag.style.unityTextAlign = TextAnchor.MiddleCenter;
+            roleTag.style.marginBottom = 2f;
+            card.Add(roleTag);
+
+            Label speakerHeading = CreateHeading(_openDialogue.DisplayName);
+            speakerHeading.style.unityTextAlign = TextAnchor.MiddleCenter;
+            card.Add(speakerHeading);
+
+            Label body = CreateBody(_dialogueResponseText);
+            body.style.fontSize = 13;
+            body.style.unityTextAlign = TextAnchor.MiddleCenter;
+            body.style.marginBottom = 12f;
+            card.Add(body);
 
             for (int i = 0; i < _openDialogue.Options.Count; i++)
             {
                 NpcDialogueOption opt = _openDialogue.Options[i];
                 string risk = opt.SuspicionDelta > 0 ? $" [Sospecha +{opt.SuspicionDelta}]" : string.Empty;
-                card.Add(CreateButton($"{opt.PromptText}{risk}", () =>
+                Button optBtn = CreateButton($"{opt.PromptText}{risk}", () =>
                 {
                     string reply = _activeSession.ApplyDialogueOption(opt);
                     _dialogueResponseText = reply;
@@ -1018,10 +1350,18 @@ namespace ElServicio.Presentation
                     {
                         RenderDialoguePanel();
                     }
-                }));
+                }, new Color(0.14f, 0.19f, 0.27f, 1f));
+                optBtn.style.paddingTop = 9f;
+                optBtn.style.paddingBottom = 9f;
+                optBtn.style.marginTop = 6f;
+                card.Add(optBtn);
             }
 
-            card.Add(CreateButton("Cerrar conversación", CloseNpcDialogue));
+            Button closeBtn = CreateButton("Cerrar conversación", CloseNpcDialogue, new Color(0.24f, 0.16f, 0.18f, 1f));
+            closeBtn.style.marginTop = 10f;
+            closeBtn.style.paddingTop = 8f;
+            closeBtn.style.paddingBottom = 8f;
+            card.Add(closeBtn);
             _panelContainer.Add(card);
         }
 
@@ -1065,8 +1405,31 @@ namespace ElServicio.Presentation
 
         private void FinishEventSession()
         {
+            int nightCompleted = _state.NightNumber;
+            int previousInboxCount = _state.InboxMessages.Count;
+            bool wasFiredBefore = _state.IsFiredFromAgency;
+
             _lastOutcome = _activeSession.BuildOutcome();
             _progression.ApplyEventOutcome(_state, _selectedOffer, _lastOutcome);
+
+            List<BossMessage> newMessages = new List<BossMessage>();
+            for (int i = previousInboxCount; i < _state.InboxMessages.Count; i++)
+            {
+                newMessages.Add(_state.InboxMessages[i]);
+            }
+
+            bool firedThisNight = !wasFiredBefore && _state.IsFiredFromAgency;
+            bool rehiredThisNight = wasFiredBefore && !_state.IsFiredFromAgency;
+            _lastSummaryContext = new EventSummaryContext(
+                nightCompleted,
+                _selectedOffer,
+                _lastOutcome,
+                _state,
+                _progression,
+                newMessages,
+                firedThisNight,
+                rehiredThisNight);
+
             SaveCareer();
             CleanupEventWorld();
             _phase = GamePhase.EventSummary;
@@ -1076,32 +1439,78 @@ namespace ElServicio.Presentation
         private void RenderSummaryUI()
         {
             _panelContainer.Clear();
-            VisualElement card = CreateCard(new Color(0.09f, 0.10f, 0.13f, 0.94f));
-            card.style.maxWidth = 520f;
+            ClearModalOverlay();
 
-            card.Add(CreateHeading(_lastOutcome.WasCaught ? "Expulsado del evento" : "Resumen del turno"));
-            if (_lastOutcome.WasCaught)
+            if (_gameplayHudRoot != null)
             {
-                card.Add(CreateBody(_lastOutcome.ExpulsionReason));
-                card.Add(CreateBody("Perdiste el pago pendiente y lo que llevabas en los bolsillos."));
-            }
-            else if (_lastOutcome.WasCleanShift)
-            {
-                card.Add(CreateBody("Turno cubierto en limpio. Tu sospecha bajó significativamente."));
+                _gameplayHudRoot.style.display = DisplayStyle.None;
             }
 
-            card.Add(CreateBody($"Tareas completadas: {_lastOutcome.CompletedTasks} | Abandonadas: {_lastOutcome.AbandonedTasks}"));
-            card.Add(CreateBody($"Botín guardado en mochila: {_lastOutcome.StashedLoot.Count} objeto(s)"));
-            card.Add(CreateBody($"Pago base: ${_lastOutcome.EarnedPay:N0} | Propinas: ${_lastOutcome.TipsEarned:N0}"));
-            card.Add(CreateBody($"Cambio Reputación: {_lastOutcome.ReputationDelta:+0;-0;0} | Cambio Sospecha: {_lastOutcome.SuspicionDelta:+0;-0;0}"));
+            VisualElement summary = _cinematicSummaryUI.BuildEventSummary(
+                _lastSummaryContext,
+                OnReturnToApartmentFromSummary);
+            _modalOverlayHost.Add(summary);
+            _modalOverlayHost.pickingMode = PickingMode.Position;
+        }
 
-            card.Add(CreateButton("Regresar al apartamento", () =>
+        private void OnReturnToApartmentFromSummary()
+        {
+            ClearModalOverlay();
+            _progression.TryUnlockFakeDocumentsContact(_state);
+            EventTier? tier = _lastSummaryContext != null && _lastSummaryContext.Offer != null
+                ? _lastSummaryContext.Offer.LevelDefinition.Tier
+                : (EventTier?)null;
+            bool wasCaught = _lastSummaryContext != null && _lastSummaryContext.Outcome.WasCaught;
+            int stolenCount = _lastSummaryContext != null ? _lastSummaryContext.Outcome.StolenCount : 0;
+
+            TryPlayCutsceneThen(tier, wasCaught, stolenCount, () =>
             {
                 RefreshNightlyOffers();
                 EnterHomeNight();
-            }, new Color(0.24f, 0.44f, 0.34f)));
+            });
+        }
 
-            _panelContainer.Add(card);
+        private void TryPlayCutsceneThen(EventTier? lastOfferTier, bool wasCaught, int stolenCount, System.Action nextAction)
+        {
+            string cutsceneId = _cutsceneTrigger.EvaluateNextCutsceneId(_state, lastOfferTier, wasCaught, stolenCount);
+            if (string.IsNullOrEmpty(cutsceneId))
+            {
+                nextAction?.Invoke();
+                return;
+            }
+
+            CutsceneDefinition definition = CutsceneCatalog.GetById(cutsceneId);
+            if (definition == null)
+            {
+                nextAction?.Invoke();
+                return;
+            }
+
+            _state.MarkCutsceneSeen(cutsceneId);
+            SaveCareer();
+
+            _phase = GamePhase.Cutscene;
+            _isLaptopOpen = false;
+            ClearModalOverlay();
+            _panelContainer?.Clear();
+
+            if (apartmentView != null)
+            {
+                apartmentView.SetMovementEnabled(false);
+            }
+
+            if (_gameplayHudRoot != null)
+            {
+                _gameplayHudRoot.style.display = DisplayStyle.None;
+            }
+
+            VisualElement overlay = _cutsceneUI.Build(definition, _cutsceneAudio, _ticTacAudio, _settings, () =>
+            {
+                ClearModalOverlay();
+                nextAction?.Invoke();
+            });
+            _modalOverlayHost.Add(overlay);
+            _modalOverlayHost.pickingMode = PickingMode.Position;
         }
 
         private void EnterEndingScreen()
@@ -1113,20 +1522,26 @@ namespace ElServicio.Presentation
             CleanupEventWorld();
             _panelContainer.Clear();
 
-            VisualElement card = CreateCard(new Color(0.05f, 0.06f, 0.09f, 0.96f));
-            card.style.maxWidth = 580f;
-            card.Add(CreateHeading("Salida de Bogotá — Final"));
-            card.Add(CreateBody("Con el dinero acumulado, los documentos falsos en la maleta y el golpe de la posesión presidencial atrás, logras abordar un vuelo hacia otro país."));
-            card.Add(CreateBody("Tienes dinero suficiente para no volver a servir una mesa en tu vida. Al cerrar la puerta del nuevo apartamento, entiendes el precio real: no tienes familia ni amigos, vives escondido bajo otro nombre y no hay nadie con quien construir un futuro."));
-            card.Add(CreateButton("Reiniciar partida", () =>
+            if (_gameplayHudRoot != null)
             {
-                _saveRepository.DeleteSave();
-                _state = CareerState.CreateNew();
-                RefreshNightlyOffers();
-                EnterHomeNight();
-            }));
+                _gameplayHudRoot.style.display = DisplayStyle.None;
+            }
 
-            _panelContainer.Add(card);
+            VisualElement ending = _cinematicSummaryUI.BuildEndingCredits(
+                _state,
+                _progression,
+                OnStartNewGameFromEnding,
+                EnterStartMenu);
+            _modalOverlayHost.Add(ending);
+            _modalOverlayHost.pickingMode = PickingMode.Position;
+        }
+
+        private void OnStartNewGameFromEnding()
+        {
+            ClearModalOverlay();
+            _state = _saveSlotService.StartNewGame();
+            RefreshNightlyOffers();
+            EnterHomeNight();
         }
 
         private LootWorldNode FindNearestLoot(Vector3 position, float maxDistance)
@@ -1204,22 +1619,6 @@ namespace ElServicio.Presentation
             return false;
         }
 
-        private string FormatKeySequence()
-        {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < _requiredKeys.Count; i++)
-            {
-                if (i > 0)
-                {
-                    sb.Append(" → ");
-                }
-
-                sb.Append(_requiredKeys[i].ToString());
-            }
-
-            return sb.ToString();
-        }
-
         private GameObject CreateWorldSprite(string objName, Sprite sprite, Vector3 pos, int sortOrder)
         {
             GameObject go = new GameObject(objName);
@@ -1233,6 +1632,7 @@ namespace ElServicio.Presentation
 
         private void CleanupEventWorld()
         {
+            _ticTacAudio?.StopTicking();
             _lootNodes.Clear();
             _npcAgents.Clear();
             _activeTasks.Clear();
