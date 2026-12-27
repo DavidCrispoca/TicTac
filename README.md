@@ -1,6 +1,6 @@
-# El Servicio
+# TicTac (El Servicio)
 
-Juego 2D de sigilo social, simulación de servicio y gestión ambientado en **Bogotá, Colombia**, desarrollado en **Unity 6 (`6000.3.27f1`, 2D URP)** con pixel art de alta densidad y estilo moderno.
+Juego 2D de sigilo social, simulación de servicio y gestión ambientado en **Bogotá, Colombia**, desarrollado en **Unity 6 (`6000.3.27f1`, 2D URP)** con pixel art de alta densidad y estilo noir moderno.
 
 ## Premisa
 
@@ -21,6 +21,24 @@ Cada golpe cuenta con un plano arquitectónico distinto, progresivamente más gr
 
 Cada noche las ofertas generan un subconjunto aleatorio de botines, habitaciones asignadas y **horarios escalonados de aparición** (reloj nocturno iniciando a las `20:00`).
 
+## Pantalla de inicio, guardado único y configuraciones
+
+- **Pantalla de inicio (`StartMenuUI`):** fondo full-bleed noir con la ilustración del mesero robando un reloj de oro (`Resources/UI/StartMenuBackground.png`), título gráfico **TicTac** en dos tonos con emblema de reloj y tres botones:
+  - **Nueva Partida:** inicia una carrera nueva en el único slot de guardado. Si ya existe una partida guardada, pide confirmación antes de borrarla y sobrescribirla.
+  - **Cargar Partida:** muestra resumen compacto (`Noche · Dinero`) o permanece deshabilitada (`Sin datos`) si no existe guardado.
+  - **Configuraciones:** panel con scroll y aplicación en vivo persistido en `tictac_settings.json` (**Audio**: Volumen general, Música, SFX; **Pantalla**: Modo Completa / Sin bordes / Ventana, Resolución, VSync, Límite FPS; **Jugabilidad**: Controles en pantalla, Suavizado de cámara y Tiempo en minijuegos `+25%`).
+
+## Minijuegos compactos y resúmenes estilo créditos
+
+- **Minijuegos de robo (`StealMinigameUI`):** tarjetas visuales con mínimo texto (fichas de teclas con progreso por color o pips de clic rápido + botón `ROBAR`) y barra de tiempo que vira a rojo por debajo del `35%`.
+- **Resúmenes y final cinematográficos (`CinematicSummaryUI`):** pantallas centradas con barras letterbox, estética noir dorada y auto-scroll suave estilo **créditos de película** (2 columnas): balance de la noche, botín en maleta/confiscado, crónica cronológica completa (`ActivityLog`), consecuencias/mensajes nuevos y epílogo final.
+
+## Cinemáticas entre golpes y audio dinámico `TicTac`
+
+- **Cinemáticas en celular (`CutsceneOverlayUI`):** 5 escenas noir disparadas por hitos (primer robo familiar, evento empresarial, desbloqueo de contacto / estreno VIP, compra de documentos falsos y alerta de sospecha `>= 70`). Se presentan en una interfaz de smartphone noir con **notas de voz** cuyas cabeceras, avatares, colores, alineación y barras de onda animadas cambian según quien habla (`Protagonista`, `Coordinación`, `Portero`, `Contacto anónimo` y llamada entrante en rojo para `Número oculto`).
+- **Voces y SFX:** 15 voces neurales en español masterizadas con `ffmpeg` (con EQ/filtros por contexto), ambiente nocturno de suspenso (`CutsceneSuspenseAmbience.ogg`) y efectos (sting noir, notificación, citófono, corte telefónico, pasos en el pasillo y pops de notas de voz).
+- **Pulso dinámico `TicTac` (`TicTacAudioController`):** reloj mecánico alternando `tic`/`tac` (más un sub-pulso grave de ansiedad al subir el ritmo). Arranca lento en las primeras escenas (`44→54 BPM`) y en los primeros golpes (`36 BPM` base en Familiar) y se acelera progresivamente en cinemáticas (`hasta 136 BPM`), entre niveles (`36 / 52 / 70 / 88 BPM`) y dentro de cada golpe según tiempo transcurrido, botín encima, sospecha, tarea urgente y minijuego activo (`hasta 160 BPM`).
+
 ## Vistas y cámaras
 
 - **Fase Evento:** cámara enfocada únicamente en la habitación actual donde se encuentra el jugador, atenuando el resto del edificio; paredes sólidas con puertas y maleta ubicada en una bodega aparte.
@@ -30,13 +48,15 @@ Cada noche las ofertas generan un subconjunto aleatorio de botines, habitaciones
 
 ## Estructura del proyecto
 
-- `Assets/_Project/Scripts/Domain/` — Lógica pura en C# sin dependencias de `UnityEngine` (`ElServicio.Domain`): modelos de niveles, planos multi-habitación (`EventLayoutModels`), botines con horario (`LootModels`), aleatorización (`LootRandomizerService`), ofertas (`OfferGenerationService`), rotación de artículos (`ShopRotationService`), sesiones (`EventSessionService`), progresión/sospecha/despido (`CareerProgressionService`) y snapshots de guardado.
-- `Assets/_Project/Scripts/Data/` — Catálogo de Bogotá (`BogotaGameCatalog`), planos de los 4 edificios (`EventFloorplanCatalog`), `ScriptableObjects` editables (`EventLevelSO`, `LootItemSO`, `ApartmentTierSO`) y persistencia JSON (`JsonFileSaveRepository`).
-- `Assets/_Project/Scripts/Presentation/` — Vistas y controladores con New Input System (`Keyboard.current`): fábrica de pixel art de alta densidad (`HighResPixelArtFactory`), constructor de edificios multi-habitación (`EventVenueBuilder`), cámara enfocada por habitación (`PartyHardCameraController`), apartamento isométrico con colisiones (`ApartmentIsometricView`), interfaz del portátil con scroll (`LaptopOverlayUI`), NPCs/guardias/cámaras, minijuegos contrarreloj y flujo principal (`ElServicioGameController`).
-- `Assets/_Project/Scripts/Editor/` — Importador pixel art (`Point`, sin compresión), generador de assets/escenas (`ElServicioProjectBootstrap`) y pipeline de compilación Windows x64 (`ElServicioBuildPipeline`).
+- `Assets/_Project/Scripts/Domain/` — Lógica pura en C# sin dependencias de `UnityEngine` (`ElServicio.Domain`): modelos de niveles, planos multi-habitación (`EventLayoutModels`), botines con horario (`LootModels`), aleatorización (`LootRandomizerService`), ofertas (`OfferGenerationService`), rotación de artículos (`ShopRotationService`), sesiones con crónica cronológica (`EventSessionService`), progresión/sospecha/despido (`CareerProgressionService`), configuraciones (`GameSettingsData`), cinemáticas y disparadores (`CutsceneModels`, `CutsceneTriggerService`), calculadora de tempo (`TicTacTempoCalculator`) y snapshots de guardado (`GameSaveSnapshot`).
+- `Assets/_Project/Scripts/Data/` — Catálogo de Bogotá (`BogotaGameCatalog`), planos de los 4 edificios (`EventFloorplanCatalog`), catálogo de las 5 cinemáticas (`CutsceneCatalog`), `ScriptableObjects` editables (`EventLevelSO`, `LootItemSO`, `ApartmentTierSO`), persistencia JSON de partida y slot único (`JsonFileSaveRepository`, `GameSaveSlotService`) y persistencia de configuraciones (`JsonFileSettingsRepository`).
+- `Assets/_Project/Scripts/Presentation/` — Vistas y controladores con New Input System (`Keyboard.current`): pantalla de inicio y configuraciones (`StartMenuUI`, `GameSettingsApplier`), minijuegos compactos (`StealMinigameUI`), resúmenes y final estilo créditos (`CinematicSummaryUI`), cinemáticas en celular y audio (`CutsceneOverlayUI`, `CutsceneAudioPlayer`, `TicTacAudioController`), fábrica de pixel art de alta densidad (`HighResPixelArtFactory`), constructor de edificios multi-habitación (`EventVenueBuilder`), cámara enfocada por habitación (`PartyHardCameraController`), apartamento isométrico con colisiones (`ApartmentIsometricView`), interfaz del portátil con scroll (`LaptopOverlayUI`), NPCs/guardias/cámaras y flujo principal (`ElServicioGameController`).
+- `Assets/_Project/Scripts/Editor/` — Importador pixel art (`Point` para sprites y `Bilinear` sin compresión para `Resources/UI/`), generador de assets/escenas (`ElServicioProjectBootstrap`) y pipeline de compilación Windows x64 (`ElServicioBuildPipeline`).
+- `Assets/_Project/Resources/UI/` — Ilustración de fondo del menú (`StartMenuBackground.png`) y 5 ilustraciones noir 16:9 de cinemáticas (`Cutscenes/`).
+- `Assets/_Project/Resources/Audio/Cutscenes/` — 26 clips `.ogg` (15 voces neurales, ambiente de suspenso en loop sin tick fijo, SFX narrativos, `sfx_tic`, `sfx_tac`, `sfx_tictac_sub`, `sfx_voicenote_in` y `sfx_voicenote_out`).
 - `Assets/_Project/Data/` — Assets de niveles y apartamentos generados por el editor.
 - `Assets/_Project/Scenes/` — Escenas `ApartmentHome.unity` y `EventLevel01_Family.unity`.
-- `Assets/_Project/Tests/EditMode/` — Pruebas unitarias NUnit (incluye escalado de planos, bodega aparte, horarios de botín, ofertas, rotación de tienda, progresión y persistencia).
+- `Assets/_Project/Tests/EditMode/` — Pruebas unitarias NUnit (incluye escalado de planos, bodega aparte, horarios de botín, ofertas, rotación de tienda, progresión, persistencia, slot único, configuraciones, crónica de sesión, disparadores de cinemáticas y cálculo de BPM `TicTac`).
 
 ## Cómo ejecutar
 
@@ -52,7 +72,11 @@ Cada noche las ofertas generan un subconjunto aleatorio de botines, habitaciones
 **En el apartamento:**
 - **WASD / Flechas:** caminar por la habitación.
 - **E:** abrir el portátil (`BogotáOS`), ir a dormir en el camarote (recarga ofertas y artículos de personaje) o revisar la cocina.
-- **Esc:** cerrar el portátil.
+- **Esc:** cerrar el portátil o volver a la pantalla de inicio (guardando progreso).
+
+**En cinemáticas:**
+- **Clic / Espacio / Enter:** revelar la línea completa o avanzar a la siguiente nota de voz.
+- **Esc:** saltar cinemática.
 
 **En el evento:**
 - **WASD / Flechas:** mover al mesero entre habitaciones.

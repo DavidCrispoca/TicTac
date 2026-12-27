@@ -1,6 +1,6 @@
-# El Servicio — Documento de Diseño y Guion Narrativo
+# TicTac (El Servicio) — Documento de Diseño y Guion Narrativo
 
-> Documento base de diseño sistémico, mecánicas, estructura de niveles, dirección visual y arco narrativo para el desarrollo en Unity 6 (2D URP).
+> Documento base de diseño sistémico, mecánicas, estructura de niveles, dirección visual, diseño sonoro y arco narrativo para el desarrollo en Unity 6 (2D URP).
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Campo | Detalle |
 | :--- | :--- |
-| **Título provisional** | *El Servicio* |
+| **Título** | **TicTac** *(título de trabajo: El Servicio)* |
 | **Género** | Sigilo social, simulación de servicio y gestión 2D |
 | **Ambientación** | Bogotá, Colombia |
 | **Estética** | Pixel art 2D de alto detalle |
@@ -66,7 +66,7 @@ Dentro del evento el jugador cuenta con libertad de movimiento por todo el escen
 
 - **Tareas de mesero (progresión obligatoria):** cumplir pedidos, servir mesas y atender requerimientos de los asistentes no es opcional. Un buen desempeño incrementa la **Reputación como Mesero**, requisito indispensable para acceder a contratos con mejores botines. Abandonar o descuidar tareas aumenta directamente la **Sospecha** y deteriora la calidad de futuras ofertas.
 - **Sigilo y lectura del movimiento:** los NPCs circulan dinámicamente por el escenario, formando grupos y dejando espacios vacíos momentáneos donde resulta más seguro robar. El jugador debe leer esas ventanas de oportunidad mientras evita el campo de visión de cámaras de seguridad y guardias.
-- **Robo de alto riesgo (minijuegos):** aunque el enfoque ideal es actuar sin ser visto, el jugador puede intentar robar incluso frente a NPCs resolviendo **minijuegos breves contrarreloj** (pulsación de secuencias específicas de teclas o precisión con el mouse). La dificultad del minijuego aumenta en función del valor del objeto.
+- **Robo de alto riesgo (minijuegos compactos):** aunque el enfoque ideal es actuar sin ser visto, el jugador puede intentar robar incluso frente a NPCs resolviendo **minijuegos visuales contrarreloj** sin párrafos largos: secuencia de fichas de teclas con progreso por color o precisión de clic con pips y barra de tiempo que pasa a rojo bajo el `35%`. La dificultad aumenta según el valor del objeto y existe la opción `+25%` de tiempo en Configuraciones.
 - **Capacidad máxima, bodega aparte y horarios de botín:** el jugador solo puede transportar una cantidad limitada de objetos robados encima. Los botines aparecen en **momentos específicos de la noche**, por lo que debe leer el reloj nocturno, aprovechar las ventanas de oportunidad y desplazarse hasta una **bodega aparte** para guardar el botín en su maleta antes de continuar.
 - **Diálogos con NPCs:** tanto invitados como miembros del personal disponen de diálogos interactivos. Conversar con ellos permite conocer el entorno y sostener la fachada, pero elegir momentos o respuestas inadecuadas también puede levantar sospecha.
 
@@ -161,9 +161,59 @@ Para cerrar el arco principal y escapar del país, el jugador debe cumplir tres 
 
 ---
 
-## 7. Arco Narrativo y Final
+## 7. Arco Narrativo, Cinemáticas y Final
 
 A lo largo de la partida, el jugador no solo escala en lujo y riesgo: también profundiza gradualmente en un estilo de vida definido por el secreto, el cálculo constante y la desconfianza. Sus únicas conversaciones frecuentes ocurren por interés —mensajes de advertencia de jefes, intercambios funcionales con compradores, contactos clandestinos o diálogos superficiales con desconocidos en los eventos—.
+
+### 7.1. Pantalla de inicio, guardado único y resúmenes estilo créditos
+
+- **Pantalla de inicio (`TicTac`):** presentación full-bleed noir con la ilustración del mesero deslizando un reloj de oro en su chaleco mientras sostiene la bandeja de champaña, título gráfico en dos tonos con emblema de reloj y tres botones: `Nueva Partida` (único slot; confirma antes de borrar la partida previa), `Cargar Partida` (resumen compacto o deshabilitada si no hay datos) y `Configuraciones` (audio, pantalla, VSync, FPS, controles visibles, suavizado de cámara y tiempo en minijuegos).
+- **Resúmenes de turno y final:** pantallas centradas con marco cinematográfico (letterbox y estética noir dorada) en formato de **créditos de película** (2 columnas y auto-scroll suave interactivo). Registran balance de la noche, botín guardado y confiscado, crónica cronológica completa de lo ocurrido (`Service`, `Theft`, `Stash`, `Dialogue`, `Alert`), consecuencias/mensajes nuevos y balance final de la carrera.
+
+### 7.2. Cinemáticas entre golpes (Notas de voz en celular)
+
+Entre los hitos principales se reproducen cinemáticas cortas en una interfaz de **smartphone noir centrado** sobre ilustraciones 16:9 con zoom lento Ken Burns. Cada línea llega como **nota de voz** con cabecera, avatar, color, alineación y barras de onda animadas que cambian según quien habla (y tarjeta de llamada entrante en rojo para el número oculto).
+
+1. **«El uniforme invisible»** (`cs_01_uniform`) — *Tras el primer robo exitoso en Evento Familiar (La Soledad).*  
+   - **Celular:** `01:12 a.m.` · `Notas · Chapinero` · **`TicTac` `44 → 54 BPM`** · Fondo: ventana bajo aguacero contando billetes.
+   - **Protagonista:** *"Con este chaleco uno es invisible, parce. La gente solo mira la copa, nunca al chino que la sirve."*
+   - **Coordinación · Nota de voz:** *"Buen turno anoche. Un invitado preguntó por un mesero por un reloj embolatado, pero ni se acordaba de tu cara."*
+   - **Protagonista:** *"Qué visaje... igual ya coroné."*
+
+2. **«Esos no son tombos»** (`cs_02_not_cops`) — *Tras completar Evento Empresarial (Calle 72).*  
+   - **Celular:** `02:05 a.m.` · `Portería Edificio` · **`TicTac` `60 → 76 BPM`** · Fondo: camioneta negra polarizada frente al portón bajo lluvia.
+   - **Portero · Citófono:** *"Oiga, chino, bajaron dos manes encorbatados preguntando por el pelado de catering."*
+   - **Protagonista:** *"¿Eran tombos o qué, vecino?"*
+   - **Portero · Citófono:** *"Qué tombos ni qué nada, esos no cargan placa. Les metí el cuento de que usted ni duerme acá, pero ábrase porque eso huele feo."*
+   - **Protagonista:** *"En la 72 me metí con los que no ponen denuncio. Se calentó el parche."*
+
+3. **«Coger la curva o desaparecer»** (`cs_03_no_return`) — *Al desbloquear el contacto de documentos falsos o completar Estreno VIP (Zona T).*  
+   - **Celular:** `12:48 a.m.` · `Contacto Cifrado` · **`TicTac` `78 → 98 BPM`** · Fondo: silueta en café vacío con sobre manila.
+   - **Contacto anónimo:** *"Vea, llave, no se haga el bobo. Los duros de la 72 y los de la Zona T pagan la misma vuelta de seguridad privada. Ya cruzaron las listas de meseros."*
+   - **Protagonista:** *"Pues me pierdo unos meses, dejo de camellar y ya."*
+   - **Contacto anónimo:** *"¿Usted es bobo o qué? Ya tienen su jeta fichada. Si sigue dando papaya en Bogotá, lo desaparecen."*
+   - **Contacto anónimo:** *"Reúna las lucas, pague los papeles y cójase un avión. Aquí ya está muerto."*
+
+4. **«La última vuelta»** (`cs_04_last_night`) — *Al comprar los documentos falsos (antes de la Posesión Presidencial).*  
+   - **Celular:** `03:19 a.m.` · `Número Oculto` (llamada entrante) · **`TicTac` `100 → 126 BPM`** · Fondo: pasaporte nuevo sobre escritorio y carro esperando abajo.
+   - **Número oculto:** *"Bonito apartamento. Qué lástima que no lo vas a estrenar."* *(corte telefónico)*
+   - **Protagonista:** *"Ya nos pillaron la guarida. Pasaporte listo... un último camello en Palacio, corono lo que falta y vuelo derecho pa' El Dorado."*
+   - **Protagonista:** *"Mañana este man ya no existe."*
+
+5. **«Pasos en el pasillo»** (`cs_05_hallway_steps`) — *Dinámica opcional si la sospecha alcanza `>= 70` antes del final.*  
+   - **Celular:** `02:51 a.m.` · `Nota de voz · Alerta` · **`TicTac` `108 → 136 BPM`** · Fondo: sombra de unos zapatos detenida bajo la rendija de la puerta.
+   - **Protagonista:** *"Me están respirando en la nuca, qué gonorrea. O me pongo juicioso a cubrir turnos limpios pa' bajar el visaje... o acelero la fuga ya."*
+
+### 7.3. Diseño sonoro `TicTac` (aceleración y ansiedad)
+
+El reloj mecánico `TicTac` actúa como hilo conductor de tensión entre la narrativa y la jugabilidad:
+- **En cinemáticas:** el ambiente nocturno (drone en Re menor y lluvia bogotana) corre separado de `sfx_tic` y `sfx_tac`. El BPM sube tanto de una escena a la siguiente como dentro de cada una (`44→54`, `60→76`, `78→98`, `100→126` y `108→136 BPM`), acompañado de un pulso visual en el marco superior.
+- **En los golpes:** arranca muy lento en el primer nivel y acelera progresivamente con el riesgo:
+  - **Base por nivel:** Familiar `36 BPM` · Empresarial `52 BPM` · VIP `70 BPM` · Presidencial `88 BPM`.
+  - **Aceleración en vivo:** tiempo transcurrido (hasta `+18`), botín en bolsillos (`+10` por objeto, tope `+30`), sospecha de la sesión (hasta `+22`), tarea urgente `< 10s` (`+12`) y minijuego de robo activo (`+28`). Clampeado a `32–160 BPM`.
+  - **Sub-pulso grave:** cuando la ansiedad supera el `30%`, se suma `sfx_tictac_sub` sobre el `TIC` para acentuar la sensación de urgencia.
+
+### 7.4. Desenlace
 
 Al reunir el dinero necesario, asegurar sus documentos falsos y completar el golpe de la posesión presidencial, el protagonista decide mudarse a otro país para retirarse con el capital acumulado. Desde una perspectiva estrictamente económica, logra su objetivo. Sin embargo, el desenlace se centra en el momento posterior a la huida: una vez a salvo y rodeado de lo que consiguió, comprende que no tiene familia ni amigos, que debe vivir escondido y que no construyó un futuro real con nadie.
 
@@ -175,6 +225,7 @@ Para mantener el proyecto manejable, escalable y limpio durante el desarrollo en
 
 - **Arquitectura dirigida por datos (*Data-Driven*):** definir mediante `ScriptableObjects` o archivos JSON los cuatro niveles, los mapas de preparación, los pools aleatorios de botines, los diálogos de NPCs, las plantillas de mensajes de los jefes y el catálogo de personalización/mejoras del apartamento.
 - **Separación de responsabilidades:**
-  - *Dominio (lógica pura en C#):* economía, cálculo de sospecha, reputación, índice de pillado, generación y degradación de ofertas, rotación nocturna de artículos (`ShopRotationService`), planos multi-habitación (`EventFloorplanDefinition`), condiciones de despido, aleatorización y horarios de botines y requisitos de huida.
-  - *Presentación:* generación de escenarios multi-habitación con paredes y puertas (`EventVenueBuilder`), catálogo de planos progresivos (`EventFloorplanCatalog`), cámara enfocada en la habitación actual con atenuación de salas inactivas, fábrica de pixel art de alta densidad (`HighResPixelArtFactory`), pantalla de portátil con scroll vertical (`LaptopOverlayUI`), IA de NPCs/guardias/cámaras, minijuegos contrarreloj y escena independiente de apartamento en tilemap `Isometric Z As Y`.
+  - *Dominio (lógica pura en C#):* economía, cálculo de sospecha, reputación, índice de pillado, generación y degradación de ofertas, rotación nocturna de artículos (`ShopRotationService`), planos multi-habitación (`EventFloorplanDefinition`), crónica de eventos (`EventLogEntry`), configuraciones (`GameSettingsData`), modelos/disparadores de cinemáticas (`CutsceneModels`, `CutsceneTriggerService`), cálculo dinámico de BPM (`TicTacTempoCalculator`), condiciones de despido, aleatorización y horarios de botines y requisitos de huida.
+  - *Datos:* catálogos (`BogotaGameCatalog`, `EventFloorplanCatalog`, `CutsceneCatalog`), `ScriptableObjects`, persistencia JSON con slot único (`JsonFileSaveRepository`, `GameSaveSlotService`) y persistencia de configuraciones (`JsonFileSettingsRepository`).
+  - *Presentación:* menú de inicio y configuraciones (`StartMenuUI`, `GameSettingsApplier`), minijuegos compactos (`StealMinigameUI`), pantallas estilo créditos de película (`CinematicSummaryUI`), cinemáticas en smartphone con notas de voz (`CutsceneOverlayUI`), reproductores de audio (`CutsceneAudioPlayer`, `TicTacAudioController`), generación de escenarios multi-habitación con paredes y puertas (`EventVenueBuilder`), cámara enfocada en la habitación actual con atenuación de salas inactivas, fábrica de pixel art de alta densidad (`HighResPixelArtFactory`), pantalla de portátil con scroll vertical (`LaptopOverlayUI`), IA de NPCs/guardias/cámaras y escena independiente de apartamento en tilemap `Isometric Z As Y`.
 - **Estrategia de *Vertical Slice*:** construir y validar primero el ciclo completo entre el **Nivel 1 (Evento Familiar Sencillo)** y el **Apartamento Isométrico** (preparación con mapa y botines aleatorios, servicio básico, robo con mochila, venta, mensajes de sospecha y mejora simple de habitación) antes de escalar a los tres niveles restantes.
